@@ -1,0 +1,5 @@
+# Hand-in output, play-test captures and bundles made on this machine
+out/
+captures/
+*.tar.gz
+node_modules/

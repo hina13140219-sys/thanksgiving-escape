@@ -1,0 +1,201 @@
+// Backdrops for the three stages, drawn in parallax layers.
+import { blob, shape, slab, stroke, label, grain, INK } from './brush.js';
+import { drawPumpkin } from './hazardArt.js';
+import { VIEW } from '../config.js';
+
+const { width: W, height: H, ground: G } = VIEW;
+
+function sky(ctx, top, bottom) {
+  const wash = ctx.createLinearGradient(0, 0, 0, G);
+  wash.addColorStop(0, top);
+  wash.addColorStop(1, bottom);
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, W, H);
+}
+
+// Calls `paint` for every copy of a repeating prop that is on screen.
+function repeat(scroll, depth, every, paint) {
+  const offset = scroll * depth;
+  const first = Math.floor(offset / every) - 1;
+  for (let n = first; n < first + W / every + 3; n += 1) paint(n * every - offset, n);
+}
+
+function hills(ctx, scroll, depth, baseY, colour, swell) {
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) {
+    const wx = x + scroll * depth;
+    ctx.lineTo(x, baseY + Math.sin(wx / 170) * swell + Math.sin(wx / 71) * swell * 0.35);
+  }
+  ctx.lineTo(W, H);
+  ctx.fillStyle = colour;
+  ctx.fill();
+}
+
+function tree(ctx, x, y, n) {
+  slab(ctx, x - 7, y - 62, 14, 62, 3, '#6b4226', 2);
+  const crown = ['#d4531c', '#e8891d', '#b83a20', '#e5ab22'][Math.floor(grain(n) * 4)];
+  blob(ctx, x - 26, y - 70, 28, 24, crown, 0, 2);
+  blob(ctx, x + 26, y - 72, 28, 24, crown, 0, 2);
+  blob(ctx, x, y - 96, 36, 32, crown, 0, 2);
+}
+
+function barn(ctx, x, y) {
+  slab(ctx, x, y - 110, 150, 110, 2, '#a83a28');
+  shape(ctx, [[x - 12, y - 108], [x + 30, y - 168], [x + 120, y - 168], [x + 162, y - 108]], '#6d2418');
+  slab(ctx, x + 48, y - 70, 54, 70, 2, '#7c2a1c');
+  stroke(ctx, [[x + 48, y - 70], [x + 102, y]], '#f1d9b5', 4);
+  stroke(ctx, [[x + 102, y - 70], [x + 48, y]], '#f1d9b5', 4);
+  blob(ctx, x + 75, y - 130, 13, 13, '#f6d27a', 0, 3);
+}
+
+function groundStrip(ctx, scroll, soil, edge, tuft) {
+  ctx.fillStyle = soil;
+  ctx.fillRect(0, G, W, H - G);
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, G, W, 12);
+  repeat(scroll, 1, 46, (x, n) => {
+    const y = G + 24 + grain(n) * 58;
+    blob(ctx, x + grain(n + 9) * 30, y, 7 + grain(n + 2) * 6, 3, tuft, grain(n + 5) * 2 - 1, 0);
+  });
+}
+
+function farmyard(ctx, scroll) {
+  sky(ctx, '#7ec3e6', '#ffe2ad');
+  blob(ctx, 800, 100, 46, 46, '#ffd75e', 0, 0);
+  hills(ctx, scroll, 0.08, 300, '#d98a45', 26);
+  hills(ctx, scroll, 0.16, 345, '#b9692f', 20);
+  repeat(scroll, 0.3, 640, (x) => barn(ctx, x + 180, 408));
+  repeat(scroll, 0.42, 260, (x, n) => tree(ctx, x + grain(n) * 120, 420 + grain(n + 4) * 10, n));
+  ctx.fillStyle = '#c98f45';
+  ctx.fillRect(0, 414, W, G - 414);
+  repeat(scroll, 0.7, 190, (x, n) => drawPumpkin(ctx, x + grain(n) * 90, 426, 9 + grain(n + 1) * 8));
+  groundStrip(ctx, scroll, '#8a5a2c', '#c9973f', '#e0762a');
+}
+
+function field(ctx, scroll) {
+  sky(ctx, '#5b3f7e', '#ff9d57');
+  blob(ctx, 710, 270, 70, 70, '#ffcf62', 0, 0);
+  hills(ctx, scroll, 0.07, 305, '#8f4a52', 30);
+  hills(ctx, scroll, 0.14, 350, '#7a3b34', 18);
+  // Rows of dry corn and tied corn shocks.
+  repeat(scroll, 0.35, 22, (x, n) => {
+    const tall = 62 + grain(n) * 30;
+    stroke(ctx, [[x, 424], [x + 4, 424 - tall]], '#b8862f', 5);
+    stroke(ctx, [[x + 2, 424 - tall * 0.55], [x + 17, 424 - tall * 0.75]], '#c99a3a', 3);
+  });
+  repeat(scroll, 0.55, 300, (x, n) => {
+    const cx = x + grain(n) * 100;
+    shape(ctx, [[cx - 38, 436], [cx - 6, 358], [cx + 6, 358], [cx + 38, 436]], '#d9a845', 2);
+    stroke(ctx, [[cx - 14, 386], [cx + 14, 386]], '#7a3b22', 5);
+    drawPumpkin(ctx, cx + 56, 424, 15);
+  });
+  ctx.fillStyle = '#9c5f2c';
+  ctx.fillRect(0, 428, W, G - 428);
+  groundStrip(ctx, scroll, '#6e3f22', '#a66c2c', '#d99a32');
+}
+
+function kitchenWindow(ctx, x) {
+  slab(ctx, x, 120, 150, 120, 6, '#8a5a34');
+  slab(ctx, x + 9, 129, 132, 102, 2, '#ffb868', 2);
+  blob(ctx, x + 105, 205, 26, 20, '#d4531c', 0, 0);
+  blob(ctx, x + 45, 214, 30, 16, '#b83a20', 0, 0);
+  stroke(ctx, [[x + 75, 129], [x + 75, 231]], '#8a5a34', 6);
+  stroke(ctx, [[x + 9, 178], [x + 141, 178]], '#8a5a34', 6);
+  shape(ctx, [[x - 2, 118], [x + 44, 118], [x + 4, 205]], '#b8352a', 2);
+  shape(ctx, [[x + 152, 118], [x + 106, 118], [x + 146, 205]], '#b8352a', 2);
+}
+
+// A pumpkin pie cooling on the counter, with a dab of cream.
+function pie(ctx, x, y) {
+  shape(ctx, [[x - 27, y - 11], [x + 27, y - 11], [x + 21, y], [x - 21, y]], '#c98a3e', 2);
+  blob(ctx, x, y - 11, 27, 6, '#e0a24f', 0, 2);
+  blob(ctx, x, y - 11, 21, 4, '#d9641a', 0, 0);
+  blob(ctx, x + 5, y - 13, 6, 2.5, '#fff6e0', 0, 0);
+}
+
+function kitchen(ctx, scroll) {
+  sky(ctx, '#f6d9a6', '#eec081');
+  repeat(scroll, 0.3, 56, (x) => {
+    ctx.fillStyle = 'rgba(190,110,50,0.18)';
+    ctx.fillRect(x, 0, 24, 330);
+  });
+  repeat(scroll, 0.3, 480, (x) => kitchenWindow(ctx, x + 120));
+  repeat(scroll, 0.3, 480, (x, n) => {
+    slab(ctx, x + 330, 190, 120, 10, 3, '#8a5a34', 2);
+    for (let i = 0; i < 3; i += 1) {
+      slab(ctx, x + 340 + i * 36, 160, 24, 30, 6, ['#e8e0cc', '#c8743a', '#7f9a4c'][(i + (n & 1)) % 3], 2);
+    }
+  });
+  // Counters and cupboards along the wall.
+  ctx.fillStyle = '#9a6536';
+  ctx.fillRect(0, 330, W, G - 330);
+  ctx.fillStyle = '#d8c2a0';
+  ctx.fillRect(0, 322, W, 14);
+  repeat(scroll, 0.55, 118, (x, n) => {
+    slab(ctx, x + 8, 350, 102, 82, 5, '#b17a46', 2);
+    blob(ctx, x + 96, 390, 4, 4, '#f2c14e', 0, 1.5);
+    if (grain(n) > 0.7) drawPumpkin(ctx, x + 60, 308, 13);
+    else if (grain(n) < 0.3) pie(ctx, x + 58, 322);
+  });
+  // Checked floor tiles.
+  ctx.fillStyle = '#e9d3ac';
+  ctx.fillRect(0, G, W, H - G);
+  repeat(scroll, 1, 96, (x) => {
+    ctx.fillStyle = '#a8472c';
+    ctx.fillRect(x, G, 48, 32);
+    ctx.fillRect(x + 48, G + 32, 48, 32);
+    ctx.fillRect(x, G + 64, 48, 32);
+  });
+  stroke(ctx, [[0, G], [W, G]], '#5a2c14', 4);
+}
+
+const STAGE_PAINTERS = { farmyard, field, kitchen };
+
+export function drawScenery(ctx, stageId, scroll) {
+  STAGE_PAINTERS[stageId](ctx, scroll);
+}
+
+function plank(ctx, from, to, width) {
+  stroke(ctx, [from, to], INK, width + 5);
+  stroke(ctx, [from, to], '#b07a44', width);
+}
+
+// Where one stage meets the next: an open farm gate into the harvest field,
+// and the corner of the farmhouse at the kitchen door.
+export function drawStageGate(ctx, x, stageId) {
+  if (stageId === 'field') {
+    for (const px of [x - 64, x + 64]) slab(ctx, px - 9, G - 182, 18, 182, 3, '#8a5a34');
+    slab(ctx, x - 84, G - 198, 168, 18, 4, '#6d4527');
+    for (const dy of [-112, -72, -32]) plank(ctx, [x + 74, G + dy], [x + 136, G + dy - 12], 8);
+    plank(ctx, [x + 74, G - 32], [x + 136, G - 124], 6);
+    slab(ctx, x - 78, G - 240, 156, 36, 7, '#e8c67a');
+    label(ctx, 'HARVEST FIELD', x, G - 222, 17, '#6d2418', { outline: null });
+  } else if (stageId === 'kitchen') {
+    slab(ctx, x - 36, -10, 72, G + 10, 0, '#d9b98c');
+    for (let y = 18; y < G; y += 26) stroke(ctx, [[x - 34, y], [x + 34, y]], '#b8946a', 3);
+    stroke(ctx, [[x - 36, -10], [x - 36, G]], INK, 3);
+    stroke(ctx, [[x + 36, -10], [x + 36, G]], INK, 3);
+    slab(ctx, x - 58, G - 252, 116, 36, 7, '#3f7d3a');
+    label(ctx, 'KITCHEN', x, G - 234, 19, '#fff6d8', { outline: null });
+    slab(ctx, x - 44, G - 6, 88, 9, 3, '#b8352a', 2);
+  }
+}
+
+// The back door to freedom, standing at the end of the kitchen.
+export function drawExit(ctx, x) {
+  slab(ctx, x - 62, G - 200, 124, 200, 6, '#6a4326');
+  const glow = ctx.createLinearGradient(0, G - 190, 0, G);
+  glow.addColorStop(0, '#9bd4f0');
+  glow.addColorStop(1, '#ffe9a8');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 50, G - 188, 100, 188);
+  tree(ctx, x + 6, G, 3);
+  shape(ctx, [[x + 50, G - 188], [x + 92, G - 176], [x + 92, G - 8], [x + 50, G]], '#a8703c');
+  slab(ctx, x - 40, G - 232, 80, 28, 6, '#3f7d3a');
+  ctx.font = '800 18px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff6d8';
+  ctx.fillText('EXIT', x, G - 218);
+}

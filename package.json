@@ -1,0 +1,13 @@
+{
+  "name": "feather-fugitive",
+  "private": true,
+  "description": "A Thanksgiving turkey escape game for the desktop browser.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "check": "node tools/check-entry.mjs",
+    "simulate": "node tools/simulate.mjs",
+    "playtest": "node tools/playtest.mjs captures"
+  }
+}
