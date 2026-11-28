@@ -2,6 +2,7 @@
 // closeness and the dash meter, plus on-screen pads for touch players.
 import { slab, blob, label, stroke, INK } from '../art/brush.js';
 import { button, drawButton } from './buttons.js';
+import { drawPumpkin } from '../art/hazardArt.js';
 import { VIEW, TURKEY, DASH, CHASE, STAGES, ESCAPE_METERS } from '../config.js';
 import { totalScore, courseMeters } from '../rules.js';
 
@@ -63,6 +64,24 @@ function chaseBar(ctx, game) {
   meter(ctx, 24, 117, 190, lead, danger ? '#ff4d2e' : lead < 0.6 ? '#ffb02e' : '#7ccf4b');
 }
 
+// Corn eaten, pumpkins grabbed and times hidden, as small pictures with counts.
+function statIcons(ctx, game) {
+  const y = 55;
+  const counts = [['corn', game.corn], ['pumpkin', game.pumpkins], ['hide', game.hides]];
+  counts.forEach(([icon, count], i) => {
+    const x = VIEW.width - 204 + i * 64;
+    if (icon === 'corn') {
+      blob(ctx, x, y, 4.5, 8, '#ffd23c', 0.35, 1.5);
+    } else if (icon === 'pumpkin') {
+      drawPumpkin(ctx, x, y + 1, 7);
+    } else {
+      stroke(ctx, [[x - 4, y + 8], [x - 2, y - 8]], '#9fd356', 3);
+      stroke(ctx, [[x + 4, y + 8], [x + 3, y - 6]], '#9fd356', 3);
+    }
+    label(ctx, `×${count}`, x + 11, y, 14, '#ffd98a', { align: 'left', outline: null });
+  });
+}
+
 export function drawHud(ctx, game, { touch, best, muted }) {
   panel(ctx, 12, 12, 214, 68);
   for (let i = 0; i < TURKEY.maxFeathers; i += 1) featherIcon(ctx, 42 + i * 34, 36, i < game.turkey.feathers);
@@ -76,7 +95,7 @@ export function drawHud(ctx, game, { touch, best, muted }) {
 
   panel(ctx, VIEW.width - 228, 12, 216, 76);
   label(ctx, `SCORE ${totalScore(game)}`, VIEW.width - 120, 32, 23, '#ffffff', { outline: null });
-  label(ctx, `corn ${game.corn}   pumpkins ${game.pumpkins}   hides ${game.hides}`, VIEW.width - 120, 55, 13, '#ffd98a', { outline: null });
+  statIcons(ctx, game);
   label(ctx, `best ${Math.max(best, totalScore(game))}`, VIEW.width - 120, 74, 13, '#d8bd8a', { outline: null });
 
   if (muted) label(ctx, 'SOUND OFF (M)', VIEW.width - 132, 116, 12, '#fff3c4');

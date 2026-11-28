@@ -1,5 +1,5 @@
 // How every obstacle, hiding place and treat looks.
-import { blob, shape, slab, stroke, label, grain, INK } from './brush.js';
+import { blob, shadedBlob, shadedSlab, shape, slab, stroke, label, grain, INK } from './brush.js';
 import { drawBlade } from './farmerArt.js';
 import { VIEW } from '../config.js';
 
@@ -7,7 +7,7 @@ const G = VIEW.ground;
 
 function hay(ctx, item) {
   const x = item.x - 28;
-  slab(ctx, x, G - 46, 56, 46, 9, '#e7b23f');
+  shadedSlab(ctx, x, G - 46, 56, 46, 9, '#e7b23f', '#c99327');
   for (let i = 0; i < 14; i += 1) {
     const sx = x + 5 + grain(i) * 44;
     const sy = G - 40 + grain(i + 20) * 34;
@@ -27,7 +27,7 @@ function fence(ctx, item) {
 
 function crate(ctx, item) {
   const x = item.x - 25;
-  slab(ctx, x, G - 38, 50, 38, 3, '#b9783a');
+  shadedSlab(ctx, x, G - 38, 50, 38, 3, '#b9783a', '#96602c');
   stroke(ctx, [[x + 4, G - 34], [x + 46, G - 4]], '#7a4b22', 5);
   for (let i = 0; i < 3; i += 1) blob(ctx, x + 11 + i * 14, G - 42, 10, 9, i === 1 ? '#c8402c' : '#e97720', 0, 2);
 }
@@ -61,7 +61,11 @@ function pitchfork(ctx, item) {
 
 function oven(ctx, item) {
   const x = item.x - 40;
-  slab(ctx, x, G - 112, 80, 112, 8, '#54545c');
+  shadedSlab(ctx, x, G - 112, 80, 112, 8, '#5c5c65', '#43434a');
+  // A cold sheen down the metal, on the side the light comes from.
+  ctx.globalAlpha = 0.18;
+  shape(ctx, [[x + 62, G - 110], [x + 72, G - 110], [x + 72, G - 4], [x + 62, G - 4]], '#ffffff', 0);
+  ctx.globalAlpha = 1;
   slab(ctx, x + 4, G - 108, 72, 22, 4, '#6f7079', 2);
   for (let i = 0; i < 4; i += 1) blob(ctx, x + 15 + i * 17, G - 97, 5, 5, '#e9e9ee', 0, 2);
   slab(ctx, x + 9, G - 80, 62, 56, 6, '#2b1308');
@@ -187,9 +191,9 @@ function corn(ctx, item) {
 }
 
 export function drawPumpkin(ctx, x, y, r) {
-  blob(ctx, x - r * 0.55, y, r * 0.6, r * 0.8, '#d9641a');
-  blob(ctx, x + r * 0.55, y, r * 0.6, r * 0.8, '#d9641a');
-  blob(ctx, x, y, r * 0.65, r * 0.9, '#ee7f1f');
+  shadedBlob(ctx, x - r * 0.55, y, r * 0.6, r * 0.8, '#d9641a', '#b04a12');
+  shadedBlob(ctx, x + r * 0.55, y, r * 0.6, r * 0.8, '#e06c1c', '#c0561a', '#f7a65a');
+  shadedBlob(ctx, x, y, r * 0.65, r * 0.9, '#ee7f1f', '#cf661a', '#ffb468');
   stroke(ctx, [[x, y - r * 0.85], [x + r * 0.22, y - r * 1.25]], '#4f7a2a', Math.max(3, r * 0.22));
 }
 

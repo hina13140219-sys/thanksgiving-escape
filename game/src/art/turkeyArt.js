@@ -1,5 +1,5 @@
 // Our hero: a round, wide-eyed turkey with a fan of autumn feathers.
-import { blob, shape, stroke, INK } from './brush.js';
+import { blob, shadedBlob, shape, stroke, INK } from './brush.js';
 
 const FAN = ['#8e3b17', '#c9591d', '#e88a24', '#f3b33a', '#e88a24', '#c9591d', '#8e3b17'];
 
@@ -9,6 +9,7 @@ function drawFan(ctx, spread, feathers) {
     ctx.save();
     ctx.rotate(angle);
     blob(ctx, 30, 0, 22, 9, FAN[i]);
+    stroke(ctx, [[12, 0], [43, 0]], 'rgba(58,32,18,0.35)', 2);
     // Lost feathers leave pale tips.
     blob(ctx, 45, 0, 6, 5, i % 3 < feathers ? '#fff0cf' : '#8e6a55', 0, 0);
     ctx.restore();
@@ -26,7 +27,8 @@ function drawLegs(ctx, stride, airborne) {
 }
 
 function drawHead(ctx, x, y, mood) {
-  blob(ctx, x, y, 13, 13, '#b4673a');
+  shadedBlob(ctx, x, y, 13, 13, '#b4673a', '#8e4b27', '#e3a06e');
+  blob(ctx, x + 6, y + 5, 3.5, 2.2, 'rgba(255,130,120,0.55)', 0, 0);
   blob(ctx, x + 5, y - 4, 6, 7, '#fff', 0, 2);
   blob(ctx, x + (mood === 'panic' ? 7 : 8), y - 4, mood === 'panic' ? 2 : 3, mood === 'panic' ? 2 : 3.5, INK, 0, 0);
   shape(ctx, [[x + 11, y], [x + 25, y + 3], [x + 11, y + 7]], '#f6a623', 2);
@@ -57,13 +59,13 @@ export function drawTurkey(ctx, x, y, { pose = 'run', stride = 0, feathers = 3, 
   ctx.restore();
 
   const bodyY = (ducking ? -16 : -31) - bob;
-  blob(ctx, 0, bodyY, ducking ? 28 : 23, ducking ? 13 : 20, '#7a3f1f');
+  shadedBlob(ctx, 0, bodyY, ducking ? 28 : 23, ducking ? 13 : 20, '#7a3f1f', '#5a2c14', '#b0683a');
   blob(ctx, 8, bodyY + 5, 12, ducking ? 6 : 11, '#a65f33', 0, 0);
   const flapping = pose === 'air' ? Math.sin(wing * 26) * 0.7 - 0.4 : 0.35;
   ctx.save();
   ctx.translate(-5, bodyY - 2);
   ctx.rotate(flapping);
-  blob(ctx, -6, 4, 16, ducking ? 6 : 9, '#a8501f');
+  shadedBlob(ctx, -6, 4, 16, ducking ? 6 : 9, '#a8501f', '#80391a', '#d9803e');
   ctx.restore();
 
   if (ducking) {

@@ -83,6 +83,35 @@ function scarecrow(ctx, x, n) {
   }
 }
 
+// A soft halo of light around the sun.
+function sunGlow(ctx, x, y, radius, colour) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, colour);
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+// A puffy cloud: a few overlapping blobs with no outline, lit on top.
+function cloud(ctx, x, y, s, colour) {
+  blob(ctx, x, y, 38 * s, 15 * s, colour, 0, 0);
+  blob(ctx, x - 26 * s, y + 2 * s, 24 * s, 12 * s, colour, 0, 0);
+  blob(ctx, x + 18 * s, y - 10 * s, 26 * s, 17 * s, colour, 0, 0);
+  blob(ctx, x - 8 * s, y - 12 * s, 18 * s, 13 * s, colour, 0, 0);
+}
+
+// Dark tufts along the very bottom of the screen, nearer than the path, so
+// the scene reads in depth even when it stands still.
+function foreground(ctx, scroll, colour) {
+  repeat(scroll, 1.3, 150, (x, n) => {
+    for (let k = 0; k < 5; k += 1) {
+      const bx = x + k * 10 + grain(n + k) * 12;
+      const tall = 14 + grain(n * 3 + k) * 26;
+      shape(ctx, [[bx - 7, H + 2], [bx + 1, H - tall], [bx + 7, H + 2]], colour, 0);
+    }
+  });
+}
+
 function groundStrip(ctx, scroll, soil, edge, tuft) {
   ctx.fillStyle = soil;
   ctx.fillRect(0, G, W, H - G);
@@ -96,7 +125,11 @@ function groundStrip(ctx, scroll, soil, edge, tuft) {
 
 function farmyard(ctx, scroll) {
   sky(ctx, '#7ec3e6', '#ffe2ad');
+  sunGlow(ctx, 800, 100, 150, 'rgba(255,236,160,0.55)');
   blob(ctx, 800, 100, 46, 46, '#ffd75e', 0, 0);
+  repeat(scroll, 0.04, 420, (x, n) => cloud(ctx, x + grain(n) * 160, 64 + grain(n + 3) * 80, 0.8 + grain(n + 5) * 0.6, 'rgba(255,255,255,0.9)'));
+  // The farthest hills fade into the haze; nearer ones are richer.
+  hills(ctx, scroll, 0.04, 284, '#efc690', 16);
   hills(ctx, scroll, 0.08, 300, '#d98a45', 26);
   hills(ctx, scroll, 0.16, 345, '#b9692f', 20);
   repeat(scroll, 0.3, 640, (x) => barn(ctx, x + 180, 408));
@@ -106,11 +139,15 @@ function farmyard(ctx, scroll) {
   fenceRow(ctx, scroll);
   repeat(scroll, 0.7, 190, (x, n) => drawPumpkin(ctx, x + grain(n) * 90, 426, 9 + grain(n + 1) * 8));
   groundStrip(ctx, scroll, '#8a5a2c', '#c9973f', '#e0762a');
+  foreground(ctx, scroll, '#5b3416');
 }
 
 function field(ctx, scroll) {
   sky(ctx, '#5b3f7e', '#ff9d57');
+  sunGlow(ctx, 710, 270, 220, 'rgba(255,200,110,0.5)');
   blob(ctx, 710, 270, 70, 70, '#ffcf62', 0, 0);
+  repeat(scroll, 0.03, 460, (x, n) => cloud(ctx, x + grain(n) * 180, 88 + grain(n + 7) * 70, 0.9 + grain(n + 2) * 0.5, 'rgba(255,172,140,0.55)'));
+  hills(ctx, scroll, 0.035, 292, '#b0646a', 22);
   hills(ctx, scroll, 0.07, 305, '#8f4a52', 30);
   hills(ctx, scroll, 0.14, 350, '#7a3b34', 18);
   // Rows of dry corn and tied corn shocks.
@@ -129,6 +166,7 @@ function field(ctx, scroll) {
   ctx.fillStyle = '#9c5f2c';
   ctx.fillRect(0, 428, W, G - 428);
   groundStrip(ctx, scroll, '#6e3f22', '#a66c2c', '#d99a32');
+  foreground(ctx, scroll, '#3e2216');
 }
 
 function kitchenWindow(ctx, x) {
@@ -140,6 +178,10 @@ function kitchenWindow(ctx, x) {
   stroke(ctx, [[x + 9, 178], [x + 141, 178]], '#8a5a34', 6);
   shape(ctx, [[x - 2, 118], [x + 44, 118], [x + 4, 205]], '#b8352a', 2);
   shape(ctx, [[x + 152, 118], [x + 106, 118], [x + 146, 205]], '#b8352a', 2);
+  // Late sun through the glass, slanting down the wall to the counter.
+  ctx.globalAlpha = 0.16;
+  shape(ctx, [[x + 10, 236], [x + 140, 236], [x + 196, 322], [x + 50, 322]], '#ffe2a0', 0);
+  ctx.globalAlpha = 1;
 }
 
 // A string of paper autumn leaves along the top of the kitchen wall.

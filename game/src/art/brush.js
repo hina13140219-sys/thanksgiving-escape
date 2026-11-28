@@ -14,6 +14,57 @@ export function blob(ctx, x, y, rx, ry, fill, tilt = 0, line = 3) {
   }
 }
 
+// An ellipse lit from the upper right, the one light every piece of art shares:
+// a shadow crescent on the lower left, a rim of light on the upper right, then ink.
+export function shadedBlob(ctx, x, y, rx, ry, fill, shade, light = null, tilt = 0, line = 3) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, tilt, 0, Math.PI * 2);
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.ellipse(x + rx * 0.16, y - ry * 0.18, rx * 0.96, ry * 0.92, tilt, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (light) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, Math.max(1, rx - 2.5), Math.max(1, ry - 2.5), tilt, -1.25, 0.05);
+    ctx.lineWidth = Math.max(2, Math.min(rx, ry) * 0.16);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = light;
+    ctx.stroke();
+  }
+  ctx.restore();
+  if (line) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, tilt, 0, Math.PI * 2);
+    ctx.lineWidth = line;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  }
+}
+
+// A rounded slab with its left side in shadow, lit from the right.
+export function shadedSlab(ctx, x, y, w, h, r, fill, shade, line = 3) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = shade;
+  ctx.fillRect(x - 2, y - 2, w * 0.3 + 2, h + 4);
+  ctx.restore();
+  if (line) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.lineWidth = line;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  }
+}
+
 export function shape(ctx, points, fill, line = 3) {
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);

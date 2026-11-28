@@ -102,6 +102,8 @@ function react(event) {
       shout(fx, 'GOLDEN FEATHER: +1 LIFE', x + 60, y, '#ffe14d');
       break;
     case 'hide':
+      // A new hiding place makes his last "there you are" old news.
+      fx.words = fx.words.filter((word) => word.text !== 'THERE YOU ARE!');
       shout(fx, 'HIDDEN! He lost you  +150', x + 90, y - 50, '#b6f26a', 28);
       break;
     case 'spotted':
