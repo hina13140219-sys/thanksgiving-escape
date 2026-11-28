@@ -3,7 +3,7 @@ import { drawScenery, drawExit, drawStageGate } from './art/sceneryArt.js';
 import { drawItem } from './art/hazardArt.js';
 import { drawTurkey } from './art/turkeyArt.js';
 import { drawFarmer } from './art/farmerArt.js';
-import { blob, label } from './art/brush.js';
+import { blob, label, stroke } from './art/brush.js';
 import { drawLeaves, drawBursts, drawGroundEffects } from './effects.js';
 import { courseMeters } from './rules.js';
 import { farmerX } from './chase.js';
@@ -205,6 +205,19 @@ function drawHero(ctx, game) {
   if (hidden) label(ctx, 'shh!', TURKEY.x + 6, turkey.y - 70, 20, '#fff3c4');
 }
 
+// White streaks rushing past while the turkey dashes.
+function speedLines(ctx, game) {
+  const { dashTime } = game.turkey;
+  if (dashTime <= 0) return;
+  ctx.globalAlpha = Math.min(1, dashTime * 3) * 0.45;
+  for (let i = 0; i < 9; i += 1) {
+    const y = 96 + ((i * 97) % 320);
+    const x = W - ((game.time * 1500 + i * 211) % (W + 220));
+    stroke(ctx, [[x, y], [x + 90 + (i % 3) * 40, y]], '#ffffff', 3);
+  }
+  ctx.globalAlpha = 1;
+}
+
 // Red creeps in at the edges while the farmer is close enough to grab.
 function dangerGlow(ctx, game) {
   const danger = Math.max(0, (40 - game.farmer.shownGap) / 40);
@@ -225,6 +238,7 @@ export function drawRun(ctx, game, fx, { throwPose }) {
   for (const item of game.items) if (item.kind !== 'knife') drawItem(ctx, item);
   drawGroundEffects(ctx, fx);
   drawChaser(ctx, game, throwPose);
+  speedLines(ctx, game);
   drawHero(ctx, game);
   for (const item of game.items) drawItem(ctx, item, true);
   for (const item of game.items) if (item.kind === 'knife') drawItem(ctx, item);

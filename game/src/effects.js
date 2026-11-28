@@ -17,7 +17,7 @@ export function createEffects() {
       colour: LEAF_COLOURS[i % LEAF_COLOURS.length],
     });
   }
-  return { leaves, bits: [], words: [], puffs: [], debris: [], shake: 0, flash: 0, flashColour: '#ff3b1f' };
+  return { leaves, bits: [], words: [], puffs: [], debris: [], rings: [], shake: 0, flash: 0, flashColour: '#ff3b1f' };
 }
 
 export function clearEffects(fx) {
@@ -25,6 +25,12 @@ export function clearEffects(fx) {
   fx.words = [];
   fx.puffs = [];
   fx.debris = [];
+  fx.rings = [];
+}
+
+// A ring of light that pops outward where something good was picked up.
+export function ring(fx, x, y, colour) {
+  fx.rings.push({ x, y, colour, r: 6, life: 0.3 });
 }
 
 // A little cloud of dust kicked up from the ground.
@@ -89,6 +95,12 @@ export function updateEffects(fx, dt, wind) {
     word.life -= dt;
     word.y -= 46 * dt;
   }
+  for (const pop of fx.rings) {
+    pop.life -= dt;
+    pop.r += dt * 110;
+    pop.x -= wind * dt;
+  }
+  fx.rings = fx.rings.filter((pop) => pop.life > 0);
   for (const cloud of fx.puffs) {
     cloud.life -= dt;
     cloud.x -= wind * dt;
@@ -145,6 +157,15 @@ export function drawGroundEffects(ctx, fx) {
 }
 
 export function drawBursts(ctx, fx) {
+  for (const pop of fx.rings) {
+    ctx.globalAlpha = Math.max(0, pop.life / 0.3);
+    ctx.beginPath();
+    ctx.arc(pop.x, pop.y, pop.r, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = pop.colour;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   for (const bit of fx.bits) {
     ctx.globalAlpha = Math.min(1, bit.life * 2);
     blob(ctx, bit.x, bit.y, bit.size, bit.size * 0.6, bit.colour, bit.x / 20, 0);

@@ -5,7 +5,7 @@ import { farmerX } from './chase.js';
 import { checkFeats } from './feats.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { createEffects, clearEffects, updateEffects, burst, shout, jolt, puff, scatter } from './effects.js';
+import { createEffects, clearEffects, updateEffects, burst, shout, jolt, puff, scatter, ring } from './effects.js';
 import { hitTest } from './ui/buttons.js';
 import { drawHud, drawBanner, hudButtons } from './ui/hud.js';
 import { screenButtons, drawTitle, drawPause, drawCaught, drawEscaped } from './ui/screens.js';
@@ -52,6 +52,8 @@ const app = {
   feats: loadFeats(),
   newFeats: [],
   lastStep: 0,
+  cornChain: 0,
+  lastCorn: -1,
 };
 
 function showBanner(title, hint) {
@@ -64,6 +66,7 @@ function startRun() {
   app.throwPose = 0;
   app.freeze = 0;
   app.newFeats = [];
+  app.cornChain = 0;
   app.state = 'playing';
   showBanner(app.game.stage.name, app.game.stage.hint);
   audio.play('start');
@@ -85,7 +88,12 @@ function react(event) {
   const x = TURKEY.x;
   const y = game.turkey.y - 70;
   const farmerHead = VIEW.ground - 150;
-  audio.play(event.type);
+  // Corn eaten in a quick chain climbs a scale.
+  if (event.type === 'corn') {
+    app.cornChain = app.clock - app.lastCorn < 0.8 ? app.cornChain + 1 : 0;
+    app.lastCorn = app.clock;
+  }
+  audio.play(event.type, { chain: app.cornChain });
   switch (event.type) {
     case 'land':
       puff(fx, x - 14, VIEW.ground, 11);
@@ -93,9 +101,11 @@ function react(event) {
       break;
     case 'corn':
       burst(fx, event.item.x, event.item.y + 14, '#ffd23c', 5);
+      ring(fx, event.item.x, event.item.y + 14, '#fff3a0');
       break;
     case 'pumpkin':
       burst(fx, event.item.x, event.item.y + 14, '#ee7f1f', 12);
+      ring(fx, event.item.x, event.item.y + 14, '#ffd27a');
       shout(fx, '+60 PUMPKIN', x + 60, y);
       break;
     case 'heal':
@@ -256,7 +266,7 @@ function update(dt) {
       app.freeze -= dt;
     } else {
       updateRun(app.game, dt, input.isDucking());
-      audio.music(dt, 1 - Math.min(1, app.game.gap / 100));
+      audio.music(dt, 1 - Math.min(1, app.game.gap / 100), app.game.stage.id);
       kickUpDust(app.game.turkey);
     }
     app.banner.life -= dt;

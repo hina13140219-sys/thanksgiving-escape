@@ -125,8 +125,9 @@ async function helperScript() {
     window.coverScore = (app) => {
       const g = app.game;
       if (app.state !== 'playing' || g.stage.id !== 'kitchen' || app.banner.life > 0 || g.turkey.hurtTime > 0) return 0;
-      // A clean picture: no dash blur and no big floating words over the turkey.
-      if (g.turkey.dashTime > 0) return 0;
+      // A clean picture of a chase: no dash blur, no farmer standing about
+      // searching, and no big floating words over the turkey.
+      if (g.turkey.dashTime > 0 || g.farmer.search > 0) return 0;
       if (app.fx.words.some((w) => w.size > 16 && w.life > 0.2 && Math.abs(w.x - 300) < 240 && w.y > 140 && w.y < 440)) return 0;
       // The turkey must be in the air over an oven; everything else is a bonus.
       if (g.turkey.grounded || !g.items.some((i) => i.kind === 'oven' && Math.abs(i.x - 300) < 28)) return 0;

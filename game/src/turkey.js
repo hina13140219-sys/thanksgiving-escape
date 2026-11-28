@@ -15,6 +15,7 @@ export function createTurkey() {
     energy: 40,
     stride: 0,
     landTime: 0,
+    jumpBuffer: 0,
   };
 }
 
@@ -25,6 +26,12 @@ export function jumpTurkey(turkey) {
     turkey.grounded = false;
     turkey.flapReady = true;
     return 'jump';
+  }
+  // Pressed a moment before touching down: keep it for the landing instead of
+  // spending the flap, which is almost always what the player meant.
+  if (turkey.vy > 0 && (VIEW.ground - turkey.y) / turkey.vy < 0.12) {
+    turkey.jumpBuffer = 0.15;
+    return null;
   }
   if (turkey.flapReady) {
     turkey.vy = -TURKEY.flapSpeed;
@@ -45,6 +52,7 @@ export function dashTurkey(turkey) {
 export function updateTurkey(turkey, dt, wantsDuck, speed) {
   const wasAirborne = !turkey.grounded;
   turkey.landTime = Math.max(0, turkey.landTime - dt);
+  turkey.jumpBuffer = Math.max(0, turkey.jumpBuffer - dt);
   turkey.ducking = wantsDuck && turkey.grounded;
   let pull = TURKEY.gravity;
   if (wantsDuck && !turkey.grounded) pull += TURKEY.fastFall;

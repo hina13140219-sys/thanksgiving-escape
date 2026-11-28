@@ -193,7 +193,14 @@ export function updateRun(game, dt, wantsDuck) {
   game.scroll += travelled;
   game.meters += travelled / PACE.pixelsPerMeter;
 
-  if (updateTurkey(turkey, dt, wantsDuck, game.speed)) report(game, 'land');
+  if (updateTurkey(turkey, dt, wantsDuck, game.speed)) {
+    report(game, 'land');
+    // A jump pressed just before landing goes off the moment the feet touch.
+    if (turkey.jumpBuffer > 0) {
+      turkey.jumpBuffer = 0;
+      pressJump(game);
+    }
+  }
   advanceStage(game);
 
   const exitNear = !game.endless && game.meters > ESCAPE_METERS - 40;

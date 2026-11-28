@@ -42,6 +42,17 @@ A playtester took hay bales and wash lines for scenery. The advice is consistent
 - **Labels:** the first two of each kind in a run carry JUMP, DUCK, DOUBLE JUMP or HIDE above them.
 - **Greyscale check:** `tools/playtest.mjs` saves a grey copy of a farmyard frame (`yard-dangers-grey`) to confirm the bale still stands out by value alone.
 
+## Sound and touch
+
+Advice on game audio: give a repeated sound a small random pitch shift so it never wears thin, raise the pitch step by step along a chain to reward it, and layer a reward (a bright body plus a sparkle). On controls, Celeste's developers and others buffer a jump pressed just before landing instead of spending a double jump on it.
+
+- **Layered effects** in `audio.js`: a jump is a whoosh and a rising chirp; a landing a low thump and a little grit; a knock a crunch and a bonk; a pumpkin a pop and a chime.
+- **Pitch wobble** of about ±6% on jumps, flaps, landings, dodges, trips and smashes.
+- **Corn chains climb a pentatonic scale** while the corn keeps coming within 0.8 s, so a good line sounds like a tune.
+- **Music per stage:** a four-chord loop in its own key (G major in the farmyard, D major in the field, A minor in the kitchen) with boom-chick bass, a picked arpeggio, kick and snare, and hi-hats that grow louder and quicker as the farmer closes in.
+- **Jump buffer:** a jump pressed within 0.12 s of landing goes off as the feet touch.
+- **Speed lines** while dashing, and a ring of light where corn or a pumpkin is picked up.
+
 ## The chase
 
 Endless runners such as Subway Surfers keep a chaser just behind the player and add missions to bring players back. Here the farmer's lead meter does the first job and the feats the second. The lead drifts down all the time, faster on later stages; hiding and dashing win it back; every knock loses some; below 45 he starts to lunge.
@@ -70,3 +81,6 @@ Endless runners such as Subway Surfers keep a chaser just behind the player and 
 - [Art design deep dive: giving back colors to cryptic worlds in Dead Cells](https://gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-), Game Developer
 - [Creating Clarity in Cuphead](https://medium.com/super-jump/creating-clarity-in-cuphead-b938eabb89f3), SuperJump
 - [How Shedworks refined the art of Sable in pursuit of readability](https://gamedeveloper.com/gdc2022/how-shedworks-refined-the-art-of-sable-in-pursuit-of-readability), Game Developer, GDC 2022
+- [The power of pitch shifting](https://gamedeveloper.com/audio/the-power-of-pitch-shifting), Game Developer
+- [Creating "game juice": using sound effects to improve player feedback](https://creatorsoundspro.com/creating-game-juice-using-sound-effects-to-improve-player-feedback)
+- [Celeste dev explains how they made their game feel](https://www.gamespot.com/articles/celeste-dev-explains-how-they-made-their-game-feel/1100-6474775/), GameSpot
