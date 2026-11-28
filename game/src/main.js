@@ -2,6 +2,7 @@
 import { VIEW, TURKEY } from './config.js';
 import { createRun, updateRun, pressJump, pressDash, keepRunning, totalScore } from './rules.js';
 import { farmerX } from './chase.js';
+import { checkFeats } from './feats.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { createEffects, updateEffects, burst, shout, jolt } from './effects.js';
@@ -12,24 +13,28 @@ import { drawRun } from './view.js';
 
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
-const SAVED = { best: 'feather-fugitive-best', muted: 'feather-fugitive-muted' };
+const SAVED = { best: 'feather-fugitive-best', muted: 'feather-fugitive-muted', feats: 'feather-fugitive-feats' };
 
 // Saved values live in localStorage, which a private window may refuse.
-function loadNumber(key) {
+function loadText(key) {
   try {
-    return Number(localStorage.getItem(key)) || 0;
+    return localStorage.getItem(key) || '';
   } catch {
-    return 0;
+    return '';
   }
 }
 
-function saveNumber(key, value) {
+function saveText(key, value) {
   try {
-    localStorage.setItem(key, String(value));
+    localStorage.setItem(key, value);
   } catch {
     // Nothing is lost but the memory of it.
   }
 }
+
+const loadNumber = (key) => Number(loadText(key)) || 0;
+const saveNumber = (key, value) => saveText(key, String(value));
+const loadFeats = () => new Set(loadText(SAVED.feats).split(',').filter(Boolean));
 
 const audio = createAudio(loadNumber(SAVED.muted) === 1);
 
@@ -43,6 +48,9 @@ const app = {
   endClock: 0,
   banner: { title: '', hint: '', life: 0 },
   throwPose: 0,
+  freeze: 0,
+  feats: loadFeats(),
+  newFeats: [],
 };
 
 function showBanner(title, hint) {
@@ -54,6 +62,8 @@ function startRun() {
   app.fx.bits = [];
   app.fx.words = [];
   app.throwPose = 0;
+  app.freeze = 0;
+  app.newFeats = [];
   app.state = 'playing';
   showBanner(app.game.stage.name, app.game.stage.hint);
   audio.play('start');
@@ -103,11 +113,13 @@ function react(event) {
       shout(fx, 'need more corn', x, y, '#d8bd8a', 18);
       break;
     case 'trip':
+      app.freeze = 0.05;
       jolt(fx, 10, '#ff8a2b');
       burst(fx, x + 20, game.turkey.y - 20, '#c9591d', 14);
       shout(fx, 'TRIPPED! He is gaining', x + 60, y, '#ff8a5c', 26);
       break;
     case 'wound':
+      app.freeze = 0.09;
       jolt(fx, 16, '#ff2a1a');
       burst(fx, x, game.turkey.y - 34, '#e88a24', 24);
       shout(fx, 'OUCH! -1 LIFE', x + 60, y, '#ff6a4c', 30);
@@ -123,6 +135,7 @@ function react(event) {
       shout(fx, 'WHIFF!  +50', x + 40, y - 30, '#ffe14d', 30);
       break;
     case 'plucked':
+      app.freeze = 0.09;
       jolt(fx, 16, '#ff2a1a');
       burst(fx, x - 30, game.turkey.y - 40, '#e88a24', 26);
       shout(fx, 'PLUCKED! -1 LIFE', x + 60, y, '#ff6a4c', 30);
@@ -206,18 +219,33 @@ const input = createInput(canvas, {
   isPlaying: () => app.state === 'playing',
 });
 
+function rewardFeats() {
+  for (const feat of checkFeats(app.game, app.feats)) {
+    app.feats.add(feat.id);
+    app.newFeats.push(feat);
+    saveText(SAVED.feats, [...app.feats].join(','));
+    audio.play('feat');
+    shout(app.fx, `FEAT: ${feat.name}!`, VIEW.width / 2, 150, '#ffe14d', 26);
+  }
+}
+
 function update(dt) {
   if (app.state === 'paused') return;
   app.clock += dt;
   app.endClock += dt;
   if (app.state === 'playing') {
-    updateRun(app.game, dt, input.isDucking());
-    const urgency = 1 - Math.min(1, app.game.gap / 100);
-    audio.music(dt, urgency);
+    if (app.freeze > 0) {
+      // A split-second hit-stop sells a hard knock; the effects keep moving.
+      app.freeze -= dt;
+    } else {
+      updateRun(app.game, dt, input.isDucking());
+      audio.music(dt, 1 - Math.min(1, app.game.gap / 100));
+    }
     app.banner.life -= dt;
     app.throwPose = Math.max(0, app.throwPose - dt * 1.4);
   }
   for (const event of app.game.events.splice(0)) react(event);
+  if (app.state !== 'title') rewardFeats();
   updateEffects(app.fx, dt, app.state === 'playing' ? app.game.speed : 60);
 }
 
@@ -236,13 +264,13 @@ function fitCanvas() {
 
 function render() {
   fitCanvas();
-  const info = { touch: app.touch, best: app.best, muted: audio.isMuted() };
+  const info = { touch: app.touch, best: app.best, muted: audio.isMuted(), feats: app.feats, newFeats: app.newFeats };
   if (app.state === 'title') {
     drawTitle(ctx, app.clock, app.fx, info);
   } else if (app.state === 'caught') {
-    drawCaught(ctx, app.game, app.endClock, app.best);
+    drawCaught(ctx, app.game, app.endClock, info);
   } else if (app.state === 'escaped') {
-    drawEscaped(ctx, app.game, app.endClock, app.fx, app.best);
+    drawEscaped(ctx, app.game, app.endClock, app.fx, info);
   } else {
     drawRun(ctx, app.game, app.fx, app);
     drawHud(ctx, app.game, info);

@@ -8,6 +8,7 @@ import { drawLeaves } from '../effects.js';
 import { button, drawButton } from './buttons.js';
 import { VIEW, ESCAPE_METERS } from '../config.js';
 import { totalScore } from '../rules.js';
+import { FEATS, nextFeat } from '../feats.js';
 
 const { width: W, height: H, ground: G } = VIEW;
 
@@ -50,7 +51,50 @@ function controlsCard(ctx, touch) {
   label(ctx, "Dodge the ovens and carving knives. Don't get caught!", 480, 320, 15, '#ffb58a', { outline: null });
 }
 
-export function drawTitle(ctx, time, fx, { touch, best }) {
+function featIcon(ctx, icon, x, y) {
+  if (icon === 'feather') {
+    blob(ctx, x, y, 5, 12, '#e88a24', 0.5, 2);
+  } else if (icon === 'corn-stalk') {
+    stroke(ctx, [[x - 5, y + 11], [x - 3, y - 11]], '#7d7a26', 4);
+    stroke(ctx, [[x + 5, y + 11], [x + 4, y - 8]], '#7d7a26', 4);
+    blob(ctx, x, y, 9, 3, '#b9a738', -0.5, 1.5);
+  } else if (icon === 'star') {
+    const points = [];
+    for (let i = 0; i < 10; i += 1) {
+      const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+      const radius = i % 2 ? 5 : 11;
+      points.push([x + Math.cos(angle) * radius, y + Math.sin(angle) * radius]);
+    }
+    shape(ctx, points, '#ffe14d', 2);
+  } else if (icon === 'corn') {
+    blob(ctx, x, y, 5, 10, '#ffd23c', 0.35, 2);
+  } else if (icon === 'pumpkin') {
+    drawPumpkin(ctx, x, y + 2, 9);
+  } else {
+    slab(ctx, x - 7, y - 11, 14, 22, 2, '#a8703c', 2);
+    blob(ctx, x + 3, y, 1.5, 1.5, INK, 0, 0);
+  }
+}
+
+// The row of feats on the title screen: earned ones bright, the rest faded,
+// the best score beside them and the next goal underneath.
+function featShelf(ctx, earned, best) {
+  const count = FEATS.filter((feat) => earned.has(feat.id)).length;
+  label(ctx, `FEATS ${count}/${FEATS.length}`, 292, 372, 15, '#ffd45a', { align: 'right' });
+  FEATS.forEach((feat, i) => {
+    const x = 318 + i * 46;
+    const got = earned.has(feat.id);
+    ctx.globalAlpha = got ? 1 : 0.5;
+    blob(ctx, x, 372, 16, 16, got ? '#fff0c2' : '#5a3a22');
+    featIcon(ctx, feat.icon, x, 372);
+    ctx.globalAlpha = 1;
+  });
+  if (best > 0) label(ctx, `BEST ${best}`, 580, 372, 17, '#ffffff', { align: 'left' });
+  const next = nextFeat(earned);
+  label(ctx, next ? `Next feat: ${next.hint}` : 'Every feat earned. A true legend of the coop!', 480, 404, 14, '#fff3c4');
+}
+
+export function drawTitle(ctx, time, fx, { touch, best, feats }) {
   drawScenery(ctx, 'farmyard', time * 60);
   drawLeaves(ctx, fx);
   drawFarmer(ctx, 150 + Math.sin(time * 2) * 10, G, { stride: time * 9, size: 1.35, fury: 1, raise: 0.4 + Math.sin(time * 5) * 0.15 });
@@ -62,7 +106,7 @@ export function drawTitle(ctx, time, fx, { touch, best }) {
   label(ctx, 'FEATHER FUGITIVE', 480, 66 + wobble, 66, '#ffb52e');
   label(ctx, "It's Thanksgiving. You're the dinner. RUN!", 480, 118, 22, '#ffffff');
   controlsCard(ctx, touch);
-  if (best > 0) label(ctx, `Best score: ${best}`, 480, 420, 19, '#ffd45a');
+  featShelf(ctx, feats, best);
   for (const item of screenButtons('title')) drawButton(ctx, item);
   if (!touch) label(ctx, 'or press ENTER', 480, 524, 14, '#fff3c4');
 }
@@ -74,7 +118,7 @@ export function drawPause(ctx) {
   for (const item of screenButtons('paused')) drawButton(ctx, item);
 }
 
-function statRow(ctx, game, y, best) {
+function statRow(ctx, game, y, { best, newFeats }) {
   const stats = [
     ['SCORE', totalScore(game)],
     ['DISTANCE', `${Math.floor(game.meters)} m`],
@@ -90,11 +134,13 @@ function statRow(ctx, game, y, best) {
   });
   const record = totalScore(game) >= best && totalScore(game) > 0;
   const bestText = record ? '★ NEW BEST ★' : `Best: ${best}`;
-  label(ctx, `Rank: ${runnerRank(game)}   ·   ${bestText}`, 480, y + 87, 18, '#ffd45a');
+  const more = newFeats.length > 1 ? ` +${newFeats.length - 1}` : '';
+  const featText = newFeats.length ? `   ·   New feat: ${newFeats[0].name}${more}` : '';
+  label(ctx, `Rank: ${runnerRank(game)}   ·   ${bestText}${featText}`, 480, y + 87, 18, '#ffd45a');
 }
 
 // Caught: candlelit dinner table, a proud farmer and one very quiet turkey.
-export function drawCaught(ctx, game, time, best) {
+export function drawCaught(ctx, game, time, info) {
   const glow = ctx.createRadialGradient(480, 280, 40, 480, 280, 560);
   glow.addColorStop(0, '#8a3d17');
   glow.addColorStop(1, '#1d0a04');
@@ -113,13 +159,13 @@ export function drawCaught(ctx, game, time, best) {
   }
   drawPumpkin(ctx, 290, 277, 24);
   drawRoast(ctx, 470, 269);
-  statRow(ctx, game, 360, best);
+  statRow(ctx, game, 360, info);
   for (const item of screenButtons('caught')) drawButton(ctx, item);
   label(ctx, 'ENTER or R: run again', 480, 530, 13, '#d8bd8a', { outline: null });
 }
 
 // Escaped: out of the back door at sunrise, with the farmer stuck inside.
-export function drawEscaped(ctx, game, time, fx, best) {
+export function drawEscaped(ctx, game, time, fx, info) {
   drawScenery(ctx, 'farmyard', 0);
   // The door is drawn smaller so its sign stays clear of the totals.
   ctx.save();
@@ -137,7 +183,7 @@ export function drawEscaped(ctx, game, time, fx, best) {
   label(ctx, 'ESCAPED!', 480, 54, 72, '#ffe14d');
   label(ctx, 'Free as a bird. Tonight they are having soup.', 480, 106, 23, '#ffffff');
   label(ctx, `Lives kept: ${game.turkey.feathers}  (+${game.turkey.feathers * 250} bonus)`, 480, 136, 17, '#fff3c4');
-  statRow(ctx, game, 154, best);
+  statRow(ctx, game, 154, info);
   for (const item of screenButtons('escaped')) drawButton(ctx, item);
   label(ctx, 'ENTER: keep running   ·   R: play again', 480, 530, 13, '#fff3c4');
 }

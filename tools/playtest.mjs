@@ -123,7 +123,8 @@ async function helperScript() {
       if (g.items.some((i) => i.kind === 'knife' && i.warn <= 0 && i.x > 60 && i.x < 280)) score += 3;
       if (g.items.some((i) => (i.kind === 'cleaver' || i.kind === 'potrack') && onScreen(i))) score += 1;
       if (g.items.some((i) => i.effect === 'corn' && onScreen(i))) score += 1;
-      if (g.gap < 50) score += 1;
+      if (g.gap < 35) score += 2;
+      else if (g.gap < 50) score += 1;
       if (g.farmer.lunge === 'windup' || g.farmer.lunge === 'dive') score += 2;
       return score;
     };
@@ -215,7 +216,8 @@ try {
   await scene('lunge-dive', `app.game.farmer.lunge === 'dive' && app.game.farmer.timer < 0.1`, 0.2);
   await scene('whiff', `app.game.farmer.lunge === 'sprawl' && app.game.farmer.dodged && app.game.farmer.timer < 0.55`, 0.2);
   await scene('plucked', `app.game.farmer.lunge === 'sprawl' && !app.game.farmer.dodged && app.game.farmer.timer < 0.4`, 0.5);
-  await scene('cover', 'coverScore(app) >= 5', 0.12, { limit: 3000 });
+  // The best cover first: an oven jump with the farmer right behind; else any clean oven jump.
+  if (!(await scene('cover', 'coverScore(app) >= 7', 0.15, { limit: 4000 }))) await scene('cover', 'coverScore(app) >= 5', 0.12, { limit: 3000 });
   await scene('caught', `app.state === 'caught' && app.game.meters > 620 && /oven|carving knife/.test(app.game.cause)`, 0.2, { limit: 6000, after: 80 });
 
   // A real click on TRY AGAIN, then a player who does nothing at all.
@@ -235,6 +237,13 @@ try {
   await key('KeyP', true);
   await key('KeyP', false);
   console.log('after P again:', await state());
+
+  // Back to the title after all that play: the feats earned so far and the best score show.
+  await page.run(`(() => { const ff = featherFugitive; for (let i = 0; i < 60 * 120 && ff.app.state === 'playing'; i += 1) ff.update(1 / 60); ff.app.endClock = 1; ff.press('menu'); })()`);
+  console.log('feats earned in this browser:', await page.run('[...featherFugitive.app.feats].join(", ")'), '| state:', await state());
+  await page.run('stepFrames(90)');
+  await capture('title-after');
+  await page.run(`featherFugitive.press('start')`);
 
   // Touch: a tap jumps, holding the DUCK pad ducks, and the pads appear.
   await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

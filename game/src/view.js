@@ -188,6 +188,18 @@ function drawHero(ctx, game) {
   if (hidden) label(ctx, 'shh!', TURKEY.x + 6, turkey.y - 70, 20, '#fff3c4');
 }
 
+// Red creeps in at the edges while the farmer is close enough to grab.
+function dangerGlow(ctx, game) {
+  const danger = Math.max(0, (40 - game.farmer.shownGap) / 40);
+  if (danger <= 0) return;
+  const pulse = 0.75 + Math.sin(game.time * 9) * 0.25;
+  const glow = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
+  glow.addColorStop(0, 'rgba(200,24,0,0)');
+  glow.addColorStop(1, `rgba(200,24,0,${(0.45 * danger * pulse).toFixed(3)})`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+}
+
 export function drawRun(ctx, game, fx, { throwPose }) {
   ctx.save();
   if (fx.shake > 0) ctx.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake);
@@ -203,6 +215,7 @@ export function drawRun(ctx, game, fx, { throwPose }) {
   if (game.stage.id !== 'kitchen') drawLeaves(ctx, fx);
   drawBursts(ctx, fx);
   ctx.restore();
+  dangerGlow(ctx, game);
 
   if (fx.flash > 0) {
     ctx.globalAlpha = fx.flash;

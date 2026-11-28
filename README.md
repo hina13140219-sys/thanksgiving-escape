@@ -22,7 +22,8 @@ It's Thanksgiving, and you are the dinner. **Feather Fugitive** is a side-scroll
 - **Hide.** Duck inside tall corn or under the tablecloth: he loses the trail, stops to search, and falls behind until he spots you again.
 - **Don't get cornered.** When he gets close he lunges. Jump or dash when the "!" appears, or he plucks a tail feather.
 - **Collect.** Corn is worth points and fills the gobble dash, which smashes through anything you would trip on. Pumpkins are a bonus, and a golden feather gives a life back.
-- **It gets harder.** The run speeds up, dangers come closer together, and each stage adds new ones.
+- **It gets harder.** The run speeds up, dangers come closer together, and each stage adds new ones. When he is close enough to grab, red creeps in at the edges of the screen.
+- **Feats.** Six goals, from escaping with all three lives to making the farmer miss three lunges in one run, are remembered between runs; the title screen shows which ones are left.
 - **Endings.** Caught, you are the centrepiece of the dinner table. Escape through the back door and you can keep running round the farm for score. Your best score and rank are remembered.
 
 ## Run it
@@ -60,6 +61,7 @@ node tools/playtest.mjs captures
 | `game/src/main.js` | Screens, reactions to events, and the frame loop |
 | `game/src/rules.js` | The run: pace, collisions, stages and endings |
 | `game/src/chase.js` | Farmer Barnaby: where he is, his search and his lunge |
+| `game/src/feats.js` | The six feats and how each one is earned |
 | `game/src/spawner.js` | Lays out the dangers and treats ahead |
 | `game/src/turkey.js` | Jumping, flapping, ducking and dashing |
 | `game/src/hazards.js` | Every kind of obstacle, hiding place and treat |

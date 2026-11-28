@@ -76,14 +76,17 @@ export function createAudio(startMuted = false) {
     whiff: () => { noise(0.3, { cutoff: 500, gain: 0.35 }); tone(300, 0.4, { type: 'sine', slide: -220, gain: 0.14, delay: 0.05 }); },
     plucked: () => { noise(0.12, { cutoff: 4000, gain: 0.25 }); gobble(0.05); tone(880, 0.1, { type: 'triangle', delay: 0.3 }); },
     spotted: () => [880, 660].forEach((f, i) => tone(f, 0.12, { delay: i * 0.12, gain: 0.1 })),
+    feat: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.18, { type: 'triangle', gain: 0.14, delay: i * 0.09 })),
     stage: () => [392, 523, 659].forEach((f, i) => tone(f, 0.22, { type: 'triangle', delay: i * 0.11 })),
     caught: () => [440, 370, 311, 196].forEach((f, i) => tone(f, 0.34, { type: 'sawtooth', gain: 0.12, delay: i * 0.24 })),
     escaped: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.24, { type: 'triangle', delay: i * 0.13 })); gobble(0.9); },
     start: () => gobble(),
   };
 
-  // A plucked two-step bass line that quickens as the farmer closes in.
+  // A plucked two-step bass line that quickens as the farmer closes in, with a
+  // jaunty fiddle-like tune on top.
   const BASS = [131, 196, 165, 196, 147, 220, 175, 196];
+  const TUNE = [523, 587, 659, 784, 659, 587, 523, 440, 494, 523, 587, 494, 440, 392, 440, 0];
 
   return {
     wake,
@@ -94,6 +97,8 @@ export function createAudio(startMuted = false) {
       beatTimer = 0.28 - urgency * 0.11;
       tone(BASS[beat % BASS.length], 0.16, { type: 'triangle', gain: 0.11 });
       if (beat % 2) noise(0.04, { cutoff: 5000, gain: 0.05 + urgency * 0.06 });
+      const note = TUNE[beat % TUNE.length];
+      if (note) tone(note, 0.13, { type: 'square', gain: 0.035 });
       beat += 1;
     },
     toggleMute() {
