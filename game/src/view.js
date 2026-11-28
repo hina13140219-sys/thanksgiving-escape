@@ -3,7 +3,7 @@ import { drawScenery, drawExit, drawStageGate } from './art/sceneryArt.js';
 import { drawItem } from './art/hazardArt.js';
 import { drawTurkey } from './art/turkeyArt.js';
 import { drawFarmer } from './art/farmerArt.js';
-import { label } from './art/brush.js';
+import { blob, label } from './art/brush.js';
 import { drawLeaves, drawBursts } from './effects.js';
 import { courseMeters } from './rules.js';
 import { farmerX } from './chase.js';
@@ -91,12 +91,35 @@ function drawBackdrop(ctx, game) {
   }
 }
 
+// A soft shadow on the ground that shrinks as its owner rises.
+function shadow(ctx, x, height, width) {
+  const squash = Math.max(0.35, 1 - height / 260);
+  ctx.globalAlpha = 0.22 * squash;
+  blob(ctx, x, G + 4, width * squash, 6 * squash, '#2a1205', 0, 0);
+  ctx.globalAlpha = 1;
+}
+
+// He hops over anything low that slides past his boots instead of running through it.
+function hopHeight(game, x) {
+  let lift = 0;
+  for (const item of game.items) {
+    const low = item.effect === 'trip' || item.effect === 'wound';
+    const overhead = item.kind === 'washline' || item.kind === 'potrack' || item.kind === 'knife';
+    if (!low || overhead || item.smashed || (item.kind === 'cleaver' && !item.landed)) continue;
+    const reach = item.w / 2 + 34;
+    const dx = item.x - (x + 6);
+    if (Math.abs(dx) < reach) lift = Math.max(lift, (Math.min(item.h, 70) + 16) * Math.cos(((dx / reach) * Math.PI) / 2));
+  }
+  return lift;
+}
+
 // How Farmer Barnaby stands this frame: running, searching or mid-lunge.
 function farmerPose(game, throwPose) {
   const { farmer } = game;
   let x = farmerX(game);
   const reach = Math.max(30, TURKEY.x - 100 - x);
-  const pose = { stride: game.scroll * 0.034, raise: throwPose, fury: 1 - farmer.shownGap / 100, size: 1.14 };
+  const pose = { stride: game.scroll * 0.034, raise: throwPose, fury: 1 - farmer.shownGap / 100, size: 1.14, lift: 0 };
+  if (farmer.lunge === 'ready' && farmer.search <= 0) pose.lift = hopHeight(game, x);
   if (farmer.search > 0) {
     pose.idle = true;
     pose.raise = 0.2;
@@ -131,7 +154,8 @@ function farmerPose(game, throwPose) {
 function drawChaser(ctx, game, throwPose) {
   const { farmer } = game;
   const { x, pose } = farmerPose(game, throwPose);
-  drawFarmer(ctx, x, G + 4, pose);
+  shadow(ctx, x + 4 + Math.sin(pose.lean || 0) * 70, pose.lift, 34);
+  drawFarmer(ctx, x, G + 4 - pose.lift, pose);
   const textX = Math.max(120, x + 8);
   if (farmer.search > 0) {
     label(ctx, "Where'd that bird go?", textX, G - 204, 17, '#ffffff');
@@ -149,6 +173,7 @@ function drawChaser(ctx, game, throwPose) {
 function drawHero(ctx, game) {
   const { turkey } = game;
   const hidden = game.items.some((item) => item.effect === 'hide' && item.hidden && Math.abs(item.x - TURKEY.x) < item.w / 2);
+  shadow(ctx, TURKEY.x, G - turkey.y, 30);
   // Blink while the grace period after a hit lasts.
   if (turkey.hurtTime > 0 && Math.floor(turkey.hurtTime * 14) % 2 === 0) return;
   const pose = turkey.ducking ? 'duck' : turkey.grounded ? 'run' : 'air';
