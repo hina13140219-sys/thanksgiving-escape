@@ -3,13 +3,15 @@
 import { slab, blob, label, stroke, INK } from '../art/brush.js';
 import { button, drawButton } from './buttons.js';
 import { drawPumpkin } from '../art/hazardArt.js';
-import { VIEW, TURKEY, DASH, CHASE, STAGES, ESCAPE_METERS } from '../config.js';
+import { VIEW, TURKEY, DASH, CHASE, STAGES, ESCAPE_METERS, COMBO } from '../config.js';
 import { totalScore, courseMeters } from '../rules.js';
 
 const ZONE_COLOURS = { farmyard: 'rgba(159,211,86,0.3)', field: 'rgba(240,190,70,0.35)', kitchen: 'rgba(235,110,60,0.4)' };
 
-export function hudButtons(touch) {
+export function hudButtons(touch, game) {
   const list = [button('pause', VIEW.width - 56, 98, 40, 36, 'II', 'pad')];
+  // Holding a pie: a button to throw it (E or Q on the keyboard).
+  if (game && game.pie) list.push(button('pie', 12, 150, 168, 40, touch ? 'THROW PIE' : 'THROW PIE (E)'));
   if (touch) {
     list.push(button('duck', 18, 462, 150, 62, 'DUCK', 'pad'));
     list.push(button('jump', VIEW.width - 168, 462, 150, 62, 'JUMP', 'pad'));
@@ -99,7 +101,11 @@ export function drawHud(ctx, game, { touch, best, muted }) {
   label(ctx, `best ${Math.max(best, totalScore(game))}`, VIEW.width - 120, 74, 13, '#d8bd8a', { outline: null });
 
   if (muted) label(ctx, 'SOUND OFF (M)', VIEW.width - 132, 116, 12, '#fff3c4');
-  for (const item of hudButtons(touch)) drawButton(ctx, item);
+  for (const item of hudButtons(touch, game)) drawButton(ctx, item);
+  if (game.chain >= COMBO.perStep + 1 && game.time - game.lastCornTime < COMBO.window) {
+    const multiplier = Math.min(COMBO.maxMultiplier, 1 + Math.floor((game.chain - 1) / COMBO.perStep));
+    label(ctx, `CORN COMBO ×${multiplier}`, VIEW.width - 120, 152, 18, '#fff3a0');
+  }
 }
 
 export function drawBanner(ctx, title, hint, life) {

@@ -49,7 +49,7 @@ function controlsCard(ctx, touch) {
     label(ctx, key, 440, 172 + i * 31, 17, '#ffd45a', { align: 'right', outline: null });
     label(ctx, what, 462, 172 + i * 31, 17, '#fff3c4', { align: 'left', outline: null });
   });
-  label(ctx, 'P pause · M sound · R restart', 480, 264, 13, '#d8bd8a', { outline: null });
+  label(ctx, 'E throw a pie · P pause · M sound · R restart', 480, 264, 13, '#d8bd8a', { outline: null });
   stroke(ctx, [[232, 281], [728, 281]], 'rgba(255,243,196,0.25)', 2);
   label(ctx, `Escape through the back door, ${ESCAPE_METERS} m away.`, 480, 299, 17, '#ffffff', { outline: null });
   label(ctx, "Dodge the ovens and carving knives. Don't get caught!", 480, 320, 15, '#ffb58a', { outline: null });

@@ -206,6 +206,23 @@ export function drawPumpkin(ctx, x, y, r) {
   stroke(ctx, [[x, y - r * 0.85], [x + r * 0.22, y - r * 1.25]], '#4f7a2a', Math.max(3, r * 0.22));
 }
 
+// A pumpkin pie in its dish, with a dab of cream.
+export function drawPie(ctx, x, y) {
+  shape(ctx, [[x - 27, y - 11], [x + 27, y - 11], [x + 21, y], [x - 21, y]], '#c98a3e', 2);
+  blob(ctx, x, y - 11, 27, 6, '#e0a24f', 0, 2);
+  blob(ctx, x, y - 11, 21, 4, '#d9641a', 0, 0);
+  blob(ctx, x + 5, y - 13, 6, 2.5, '#fff6e0', 0, 0);
+}
+
+// The pie to grab: up in the air and glowing, so it reads as a prize.
+function pieItem(ctx, item) {
+  const y = item.y + 24 + Math.sin(item.age * 4) * 4;
+  ctx.globalAlpha = 0.4 + Math.sin(item.age * 6) * 0.1;
+  blob(ctx, item.x, y - 8, 36, 24, '#fff3a6', 0, 0);
+  ctx.globalAlpha = 1;
+  drawPie(ctx, item.x, y);
+}
+
 function pumpkin(ctx, item) {
   const y = item.y + 16 + Math.sin(item.age * 4) * 3;
   ctx.globalAlpha = 0.35;
@@ -224,7 +241,7 @@ function quill(ctx, item) {
   stroke(ctx, [[item.x - 12, y + 18], [item.x + 9, y - 12]], INK, 2);
 }
 
-const PAINTERS = { hay, fence, crate, washline, pitchfork, oven, potrack, knife, cleaver, cornpatch, table, corn, pumpkin, quill };
+const PAINTERS = { hay, fence, crate, washline, pitchfork, oven, potrack, knife, cleaver, cornpatch, table, corn, pumpkin, quill, pie: pieItem };
 
 // A shadow anchors every danger to the path; it reddens as the danger nears the turkey.
 function groundShadow(ctx, item) {
@@ -252,6 +269,7 @@ const HINTS = {
   potrack: ['DUCK', 198, '#8fe3ff'],
   cornpatch: ['HIDE: HOLD ↓', 150, '#b6f26a'],
   table: ['HIDE: HOLD ↓', 126, '#b6f26a'],
+  pie: ['JUMP FOR THE PIE!', 150, '#ffd27a'],
 };
 
 // The label over the first few of each kind, while they are still ahead.

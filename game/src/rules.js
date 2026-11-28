@@ -1,10 +1,10 @@
 // The run itself: pace, collisions, stages and how a run ends.
 // Nothing here draws; it reports what happened as a list of events.
-import { TURKEY, DASH, CHASE, PACE, STAGES, ESCAPE_METERS, POINTS } from './config.js';
+import { TURKEY, DASH, CHASE, PACE, STAGES, ESCAPE_METERS, POINTS, COMBO } from './config.js';
 import { createTurkey, updateTurkey, jumpTurkey, dashTurkey, turkeyBox } from './turkey.js';
 import { updateItem, itemBox, overlaps, isGone } from './hazards.js';
 import { createSpawner, updateSpawner, teachStage } from './spawner.js';
-import { createFarmer, updateFarmer, startSearch } from './chase.js';
+import { createFarmer, updateFarmer, startSearch, distract } from './chase.js';
 
 export function createRun(random = Math.random) {
   const spawner = createSpawner(random);
@@ -26,6 +26,10 @@ export function createRun(random = Math.random) {
     pumpkins: 0,
     hides: 0,
     whiffs: 0,
+    chain: 0,
+    bestChain: 0,
+    lastCornTime: -1,
+    pie: false,
     stageIndex: 0,
     stage: STAGES[0],
     lap: 1,
@@ -43,6 +47,16 @@ function report(game, type, data = {}) {
 export function pressJump(game) {
   const kind = jumpTurkey(game.turkey);
   if (kind) report(game, kind);
+}
+
+// Throwing the pie back: the farmer stops to eat it, and the turkey gains ground.
+// When to spend it is the player's call.
+export function pressPie(game) {
+  if (!game.pie || game.outcome) return;
+  game.pie = false;
+  game.gap = Math.min(CHASE.maxGap, game.gap + CHASE.pieGain);
+  distract(game);
+  report(game, 'decoy');
 }
 
 export function pressDash(game) {
@@ -109,13 +123,29 @@ function hurt(game, item) {
   }
 }
 
+// Corn in a quick chain is worth more: every few in a row raise the multiplier.
+function eatCorn(game, item) {
+  game.chain = game.time - game.lastCornTime < COMBO.window ? game.chain + 1 : 1;
+  game.lastCornTime = game.time;
+  game.bestChain = Math.max(game.bestChain, game.chain);
+  const multiplier = Math.min(COMBO.maxMultiplier, 1 + Math.floor((game.chain - 1) / COMBO.perStep));
+  game.corn += 1;
+  game.score += POINTS.corn * multiplier;
+  game.turkey.energy = Math.min(DASH.maxEnergy, game.turkey.energy + DASH.perCorn);
+  report(game, 'corn', { item, chain: game.chain, multiplier });
+}
+
 function collect(game, item) {
   const { turkey } = game;
   item.done = true;
   if (item.effect === 'corn') {
-    game.corn += 1;
-    game.score += POINTS.corn;
-    turkey.energy = Math.min(DASH.maxEnergy, turkey.energy + DASH.perCorn);
+    eatCorn(game, item);
+    return;
+  }
+  if (item.effect === 'pie') {
+    // Only one pie fits under a wing; a spare one is eaten on the spot.
+    if (game.pie) game.score += POINTS.pumpkin;
+    game.pie = true;
   } else if (item.effect === 'pumpkin') {
     game.pumpkins += 1;
     game.score += POINTS.pumpkin;

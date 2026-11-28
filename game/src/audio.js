@@ -90,6 +90,12 @@ export function createAudio(startMuted = false) {
       tone(1760 * lift, 0.06, { type: 'sine', gain: 0.05, delay: 0.03 });
     },
     pumpkin: () => { tone(300, 0.09, { type: 'sine', slide: 600, gain: 0.14 }); arpeggio([660, 830, 990, 1320], 'triangle', 0.14, 0.06); },
+    pie: () => { tone(300, 0.09, { type: 'sine', slide: 500, gain: 0.13 }); arpeggio([784, 988, 1175], 'triangle', 0.16, 0.07); },
+    decoy: () => {
+      noise(0.2, { cutoff: 2000, kind: 'bandpass', gain: 0.14 });
+      tone(160, 0.12, { type: 'sine', slide: -60, gain: 0.18, delay: 0.25 });
+      tone(200, 0.5, { type: 'triangle', slide: 30, gain: 0.08, delay: 0.4 });
+    },
     heal: () => { arpeggio([523, 659, 784, 1047, 1319], 'sine', 0.22, 0.07, 0.13); noise(0.4, { cutoff: 6000, kind: 'highpass', gain: 0.04 }); },
     hide: () => { noise(0.3, { cutoff: 700, gain: 0.18 }); tone(220, 0.3, { type: 'sine', slide: 120, gain: 0.14 }); },
     dodge: () => tone(1600, 0.04, { type: 'sine', gain: 0.06 }),

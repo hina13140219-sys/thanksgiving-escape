@@ -57,6 +57,12 @@ Advice on game audio: give a repeated sound a small random pitch shift so it nev
 
 Endless runners such as Subway Surfers keep a chaser just behind the player and add missions to bring players back. Here the farmer's lead meter does the first job and the feats the second. The lead drifts down all the time, faster on later stages; hiding and dashing win it back; every knock loses some; below 45 he starts to lunge.
 
+## Choices and skill
+
+- **The pie is a decision.** A pie floats high in the field and the kitchen, so taking it costs a jump at a time of the game's choosing. Holding it, the player decides when to throw it (E, Q or the THROW PIE button): the farmer stops for 2.6 s to eat it, the lead grows by 20, and he neither throws nor lunges while he eats. Spending it early buys room; saving it answers a lunge.
+- **Corn chains reward lines.** Corn within 0.8 s of the last keeps a chain: every three raise the score multiplier, to ×4, and each one climbs the pentatonic scale, so following an arc through the air is heard as well as scored.
+- **New dangers teach themselves:** the first two of each kind carry a label, then the player is on their own.
+
 ## Tuning
 
 `tools/simulate.mjs` plays 300 seeded runs per skill level with a bot that fumbles a share of the dangers it meets, the way a person of that skill would. The chase numbers were chosen so that a careful player usually escapes and a new one gets to the kitchen:

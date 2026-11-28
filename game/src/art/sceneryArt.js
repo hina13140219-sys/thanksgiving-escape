@@ -1,6 +1,6 @@
 // Backdrops for the three stages, drawn in parallax layers.
 import { blob, shape, slab, stroke, label, grain, INK } from './brush.js';
-import { drawPumpkin } from './hazardArt.js';
+import { drawPumpkin, drawPie } from './hazardArt.js';
 import { VIEW } from '../config.js';
 
 const { width: W, height: H, ground: G } = VIEW;
@@ -213,14 +213,6 @@ function cornucopia(ctx, x, y) {
   drawPumpkin(ctx, x - 52, y - 8, 9);
 }
 
-// A pumpkin pie cooling on the counter, with a dab of cream.
-function pie(ctx, x, y) {
-  shape(ctx, [[x - 27, y - 11], [x + 27, y - 11], [x + 21, y], [x - 21, y]], '#c98a3e', 2);
-  blob(ctx, x, y - 11, 27, 6, '#e0a24f', 0, 2);
-  blob(ctx, x, y - 11, 21, 4, '#d9641a', 0, 0);
-  blob(ctx, x + 5, y - 13, 6, 2.5, '#fff6e0', 0, 0);
-}
-
 function kitchen(ctx, scroll) {
   sky(ctx, '#f6d9a6', '#eec081');
   repeat(scroll, 0.3, 56, (x) => {
@@ -248,7 +240,7 @@ function kitchen(ctx, scroll) {
     blob(ctx, x + 96, 390, 4, 4, '#f2c14e', 0, 1.5);
     if (grain(n) > 0.75) drawPumpkin(ctx, x + 60, 308, 13);
     else if (grain(n) > 0.55) cornucopia(ctx, x + 66, 322);
-    else if (grain(n) < 0.3) pie(ctx, x + 58, 322);
+    else if (grain(n) < 0.3) drawPie(ctx, x + 58, 322);
   });
   // Checked floor tiles.
   ctx.fillStyle = '#e9d3ac';

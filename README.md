@@ -15,6 +15,7 @@ It's Thanksgiving, and you are the dinner. **Feather Fugitive** is a side-scroll
 | Jump (press again in the air to flap) | Space, ↑, W | left click | tap or swipe up |
 | Duck and hide (hold) | ↓, S | hold the right button | swipe down, or hold DUCK |
 | Gobble dash | Shift, →, D, X | middle button | swipe right, or DASH |
+| Throw a pie (once you have one) | E or Q | click THROW PIE | tap THROW PIE |
 | Pause · sound · restart | P or Esc · M · R | | the II button |
 
 - **Outrun him.** Farmer Barnaby creeps closer all the time, faster on every stage. The lead meter shows how far ahead you are; every knock lets him catch up, and if he reaches you, you are caught.
@@ -22,6 +23,8 @@ It's Thanksgiving, and you are the dinner. **Feather Fugitive** is a side-scroll
 - **Hide.** Duck inside tall corn or under the tablecloth: he loses the trail, stops to search, and falls behind until he spots you again.
 - **Don't get cornered.** When he gets close he lunges. Jump or dash when the "!" appears, or he plucks a tail feather.
 - **Collect.** Corn is worth points and fills the gobble dash, which smashes through anything you would trip on. Pumpkins are a bonus, and a golden feather gives a life back.
+- **Corn combos.** Corn eaten in a quick chain climbs a musical scale and raises the score multiplier, up to ×4, so the risky lines through the air pay.
+- **Pies.** In the field and the kitchen a pie sometimes floats up high. Jump for it, then throw it whenever you choose: Farmer Barnaby stops to eat it, and you win ground. Spend it early or save it for when he is about to grab you.
 - **It gets harder.** The run speeds up, dangers come closer together, and each stage adds new ones. When he is close enough to grab, red creeps in at the edges of the screen.
 - **Feats.** Six goals, from escaping with all three lives to making the farmer miss three lunges in one run, are remembered between runs; the title screen shows which ones are left.
 - **Endings.** Caught, you are the centrepiece of the dinner table. Escape through the back door and you can keep running round the farm for score. Your best score and rank are remembered.

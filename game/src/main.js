@@ -1,6 +1,6 @@
 // Entry point: owns which screen is showing and runs the frame loop.
-import { VIEW, TURKEY } from './config.js';
-import { createRun, updateRun, pressJump, pressDash, keepRunning, totalScore } from './rules.js';
+import { VIEW, TURKEY, COMBO } from './config.js';
+import { createRun, updateRun, pressJump, pressDash, pressPie, keepRunning, totalScore } from './rules.js';
 import { farmerX } from './chase.js';
 import { checkFeats } from './feats.js';
 import { createInput } from './input.js';
@@ -52,8 +52,6 @@ const app = {
   feats: loadFeats(),
   newFeats: [],
   lastStep: 0,
-  cornChain: 0,
-  lastCorn: -1,
 };
 
 function showBanner(title, hint) {
@@ -66,7 +64,6 @@ function startRun() {
   app.throwPose = 0;
   app.freeze = 0;
   app.newFeats = [];
-  app.cornChain = 0;
   app.state = 'playing';
   showBanner(app.game.stage.name, app.game.stage.hint);
   audio.play('start');
@@ -89,11 +86,7 @@ function react(event) {
   const y = game.turkey.y - 70;
   const farmerHead = VIEW.ground - 150;
   // Corn eaten in a quick chain climbs a scale.
-  if (event.type === 'corn') {
-    app.cornChain = app.clock - app.lastCorn < 0.8 ? app.cornChain + 1 : 0;
-    app.lastCorn = app.clock;
-  }
-  audio.play(event.type, { chain: app.cornChain });
+  audio.play(event.type, { chain: Math.max(0, (event.chain || 1) - 1) });
   switch (event.type) {
     case 'land':
       puff(fx, x - 14, VIEW.ground, 11);
@@ -102,6 +95,15 @@ function react(event) {
     case 'corn':
       burst(fx, event.item.x, event.item.y + 14, '#ffd23c', 5);
       ring(fx, event.item.x, event.item.y + 14, '#fff3a0');
+      if (event.multiplier > 1 && (event.chain - 1) % COMBO.perStep === 0) shout(fx, `CORN COMBO ×${event.multiplier}!`, x + 80, y - 60, '#fff3a0', 22);
+      break;
+    case 'pie':
+      ring(fx, event.item.x, event.item.y + 14, '#ffd27a');
+      shout(fx, app.touch ? 'GOT A PIE! Tap THROW PIE' : 'GOT A PIE! Press E to throw it', x + 100, y - 50, '#ffd27a', 20);
+      break;
+    case 'decoy':
+      burst(fx, farmerX(game) + 40, VIEW.ground - 30, '#e0a24f', 12);
+      shout(fx, "He can't resist pie!", x + 70, y - 40, '#ffd27a', 20);
       break;
     case 'pumpkin':
       burst(fx, event.item.x, event.item.y + 14, '#ee7f1f', 12);
@@ -190,10 +192,11 @@ function press(id) {
     showBanner('ROUND THE FARM AGAIN', 'He got the door open. How far can you go?');
   } else if (id === 'jump') pressJump(app.game);
   else if (id === 'dash') pressDash(app.game);
+  else if (id === 'pie') pressPie(app.game);
 }
 
 function visibleButtons() {
-  return app.state === 'playing' ? hudButtons(app.touch) : screenButtons(app.state);
+  return app.state === 'playing' ? hudButtons(app.touch, app.game) : screenButtons(app.state);
 }
 
 const input = createInput(canvas, {
@@ -203,6 +206,9 @@ const input = createInput(canvas, {
   },
   dash() {
     if (app.state === 'playing') pressDash(app.game);
+  },
+  pie() {
+    if (app.state === 'playing') pressPie(app.game);
   },
   confirm() {
     audio.wake();

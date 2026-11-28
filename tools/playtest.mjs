@@ -86,7 +86,7 @@ async function helperScript() {
   const body = source.replace(/^import .*$/gm, '').replace(/export function (\w+)/g, 'window.$1 = function $1');
   return `(async () => {
     const { TURKEY } = await import('/src/config.js');
-    const { pressJump, pressDash } = await import('/src/rules.js');
+    const { pressJump, pressDash, pressPie } = await import('/src/rules.js');
     ${body}
     window.hunt = (condition, miss, limitSeconds) => {
       const ff = window.featherFugitive;
@@ -128,6 +128,8 @@ async function helperScript() {
       // A clean picture of a chase: no dash blur, no farmer standing about
       // searching, and no big floating words over the turkey.
       if (g.turkey.dashTime > 0 || g.farmer.search > 0) return 0;
+      // A mid-air dive covers the labels; the wind-up before it reads far better.
+      if (g.farmer.lunge === 'dive' || g.farmer.lunge === 'sprawl') return 0;
       if (app.fx.words.some((w) => w.size > 16 && w.life > 0.2 && Math.abs(w.x - 300) < 240 && w.y > 140 && w.y < 440)) return 0;
       // The turkey must be in the air over an oven; everything else is a bonus.
       if (g.turkey.grounded || !g.items.some((i) => i.kind === 'oven' && Math.abs(i.x - 300) < 28)) return 0;
@@ -138,7 +140,7 @@ async function helperScript() {
       if (g.items.some((i) => i.effect === 'corn' && onScreen(i))) score += 1;
       if (g.gap < 35) score += 2;
       else if (g.gap < 50) score += 1;
-      if (g.farmer.lunge === 'windup' || g.farmer.lunge === 'dive') score += 2;
+      if (g.farmer.lunge === 'windup') score += 2;
       return score;
     };
   })()`;
@@ -218,7 +220,11 @@ try {
   await scene('yard-knife',`app.game.stage.id === 'farmyard' && app.banner.life <= 0 && app.game.items.some((i) => i.kind === 'knife' && i.warn <= 0 && i.x > 150 && i.x < 270)`, 0);
   await scene('gate-field', `app.game.meters > 266 && app.game.meters < 268`, 0);
   await scene('field-hide', `app.game.stage.id === 'field' && app.banner.life <= 0 && app.game.farmer.search > 1.3 && app.game.items.some((i) => i.kind === 'cornpatch' && i.hidden && Math.abs(i.x - 300) < 70)`, 0.05);
-  await scene('gate-kitchen', `app.game.meters > 584 && app.game.meters < 586`, 0);
+  if (await scene('pie-held', `app.game.pie && app.state === 'playing' && app.banner.life <= 0 && app.game.turkey.grounded`, 0.05, { limit: 1500 })) {
+    await page.run(`featherFugitive.press('pie')`);
+    await scene('pie-eat', `app.game.farmer.eating && app.game.farmer.search < 2.0`, 0, { limit: 10 });
+  }
+  await scene('gate-kitchen',`app.game.meters > 584 && app.game.meters < 586`, 0);
   await scene('exit', `!app.game.endless && app.game.meters > 946`, 0);
   await scene('escaped', `app.state === 'escaped'`, 0, { after: 70 });
 

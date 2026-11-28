@@ -3,7 +3,7 @@
 import { TURKEY, CHASE, POINTS } from './config.js';
 
 export function createFarmer() {
-  return { shownGap: CHASE.startGap, search: 0, lunge: 'ready', timer: 3, dodged: false };
+  return { shownGap: CHASE.startGap, search: 0, eating: false, lunge: 'ready', timer: 3, dodged: false };
 }
 
 // Where his feet are on screen: the bigger the turkey's lead, the further back.
@@ -19,10 +19,18 @@ export function isSearching(game) {
 export function startSearch(game) {
   const { farmer } = game;
   farmer.search = CHASE.searchSeconds;
+  farmer.eating = false;
   if (farmer.lunge !== 'ready') {
     farmer.lunge = 'ready';
     farmer.timer = CHASE.lungeCooldown;
   }
+}
+
+// A pie thrown back at him: he stops to eat it, which is as good as losing the trail.
+export function distract(game) {
+  startSearch(game);
+  game.farmer.search = CHASE.pieSeconds;
+  game.farmer.eating = true;
 }
 
 function resolveGrab(game) {
@@ -78,7 +86,10 @@ export function updateFarmer(game, dt) {
   farmer.shownGap += (game.gap - farmer.shownGap) * Math.min(1, dt * 5);
   if (farmer.search > 0) {
     farmer.search -= dt;
-    if (farmer.search <= 0) game.events.push({ type: 'spotted' });
+    if (farmer.search <= 0) {
+      farmer.eating = false;
+      game.events.push({ type: 'spotted' });
+    }
   }
   updateLunge(game, dt);
 }

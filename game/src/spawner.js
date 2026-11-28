@@ -50,8 +50,9 @@ function laneIsClear(items, speed) {
   });
 }
 
-function addTreats(spawner, items, speed) {
+function addTreats(spawner, game) {
   const { random } = spawner;
+  const { items, speed } = game;
   const start = ENTRY_X + speed * 0.55;
   const roll = random();
   if (roll < 0.55) {
@@ -62,8 +63,11 @@ function addTreats(spawner, items, speed) {
     }
   } else if (roll < 0.8) {
     for (let i = 0; i < 4; i += 1) items.push(createItem('corn', start + i * 40));
-  } else {
+  } else if (roll < 0.9 || game.stage.id === 'farmyard') {
     items.push(createItem('pumpkin', start + 60));
+  } else {
+    // Out in the field and in the kitchen, now and then, a pie to throw.
+    items.push(markLesson(game, createItem('pie', start + 60)));
   }
 }
 
@@ -122,7 +126,7 @@ export function updateSpawner(spawner, dt, game) {
   spawner.wait = spacing;
 
   if (!thrown && beat !== 'cornpatch' && beat !== 'table' && spawner.random() < 0.7) {
-    addTreats(spawner, game.items, game.speed);
+    addTreats(spawner, game);
   }
   if (game.turkey.feathers < TURKEY.maxFeathers && spawner.beats % 13 === 0) {
     game.items.push(createItem('quill', ENTRY_X + game.speed * 0.8));

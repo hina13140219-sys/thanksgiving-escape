@@ -42,7 +42,13 @@ export const CHASE = {
   lungeCooldown: 2.6,
   whiffGain: 12,
   pluckGain: 10,
+  pieSeconds: 2.6,
+  pieGain: 20,
 };
+
+// Corn eaten within this many seconds of the last keeps a chain going; every
+// three in a chain raise the score multiplier, up to four times.
+export const COMBO = { window: 0.8, perStep: 3, maxMultiplier: 4 };
 
 export const PACE = {
   startSpeed: 330,

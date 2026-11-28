@@ -3,7 +3,7 @@
 // `skill.miss` is its chance of failing to react to any one danger, rolled
 // once per danger with `skill.random`, so it plays like a person of that skill.
 import { TURKEY } from '../game/src/config.js';
-import { pressJump, pressDash } from '../game/src/rules.js';
+import { pressJump, pressDash, pressPie } from '../game/src/rules.js';
 
 function fumbles(thing, skill) {
   if (thing.botMiss === undefined) thing.botMiss = skill.random() < skill.miss;
@@ -29,6 +29,14 @@ export function steer(game, skill = { miss: 0, random: Math.random }) {
     const time = ahead / speed;
     if (item.effect === 'hide') {
       if (Math.abs(item.x - TURKEY.x) < item.w / 2) duck = true;
+    } else if (item.kind === 'pie') {
+      // Only jump for it when nothing will be in the way on the way down.
+      const busy = game.items.some((other) => {
+        if (other.done || other.kind === 'knife' || (other.effect !== 'trip' && other.effect !== 'wound')) return false;
+        const dx = other.x - TURKEY.x;
+        return Math.abs(dx) < 220 || (dx > 0 && dx / speed < 0.9);
+      });
+      if (!busy && turkey.grounded && time < 0.22 && time > 0) pressJump(game);
     } else if (item.kind === 'washline' || item.kind === 'potrack') {
       if (time < 0.22) duck = true;
     } else if (item.kind === 'oven') {
@@ -45,5 +53,7 @@ export function steer(game, skill = { miss: 0, random: Math.random }) {
     farmer.botMiss = undefined;
   }
   if (turkey.energy >= 100 && game.gap < 45) pressDash(game);
+  // Save the pie for when he is close.
+  if (game.pie && game.gap < 35 && farmer.search <= 0) pressPie(game);
   return duck;
 }

@@ -30,6 +30,7 @@ export function createInput(canvas, handlers) {
     if (code === 'Enter' || code === 'Space') handlers.confirm();
     if (code === 'KeyP' || code === 'Escape') handlers.pause();
     if (code === 'KeyM') handlers.mute();
+    if (code === 'KeyE' || code === 'KeyQ') handlers.pie();
     if (code === 'KeyR') handlers.restart();
   });
 

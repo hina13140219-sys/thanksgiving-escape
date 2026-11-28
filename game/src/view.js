@@ -1,6 +1,6 @@
 // Draws a run in progress, back to front.
 import { drawScenery, drawExit, drawStageGate } from './art/sceneryArt.js';
-import { drawItem } from './art/hazardArt.js';
+import { drawItem, drawPie } from './art/hazardArt.js';
 import { drawTurkey } from './art/turkeyArt.js';
 import { drawFarmer } from './art/farmerArt.js';
 import { blob, label, stroke } from './art/brush.js';
@@ -133,7 +133,10 @@ function farmerPose(game, throwPose) {
   const reach = Math.max(30, TURKEY.x - 100 - x);
   const pose = { stride: game.scroll * 0.034, raise: throwPose, fury: 1 - farmer.shownGap / 100, size: 1.14, lift: 0 };
   if (farmer.lunge === 'ready' && farmer.search <= 0) pose.lift = hopHeight(game, x);
-  if (farmer.search > 0) {
+  if (farmer.search > 0 && farmer.eating) {
+    pose.idle = true;
+    pose.raise = 0.6 + Math.sin(farmer.search * 12) * 0.15;
+  } else if (farmer.search > 0) {
     pose.idle = true;
     pose.raise = 0.2;
     x -= Math.sin(farmer.search * 3) * 14;
@@ -170,7 +173,10 @@ function drawChaser(ctx, game, throwPose) {
   shadow(ctx, x + 4 + Math.sin(pose.lean || 0) * 70, pose.lift, 34);
   drawFarmer(ctx, x, G + 4 - pose.lift, pose);
   const textX = Math.max(120, x + 8);
-  if (farmer.search > 0) {
+  if (farmer.search > 0 && farmer.eating) {
+    drawPie(ctx, x + 40, G + 2);
+    label(ctx, 'Mmm... pumpkin pie!', textX + 20, G - 204, 17, '#ffd27a');
+  } else if (farmer.search > 0) {
     label(ctx, SEARCHING[Math.max(0, game.hides - 1) % SEARCHING.length], textX, G - 204, 17, '#ffffff');
     label(ctx, '?', x + 44, G - 176, 36, '#ffd45a');
   } else if (farmer.lunge === 'windup') {

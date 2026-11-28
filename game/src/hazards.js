@@ -20,6 +20,8 @@ export const KINDS = {
   corn:    { w: 22, h: 30, top: G - 40, effect: 'corn' },
   pumpkin: { w: 36, h: 30, top: G - 34, effect: 'pumpkin' },
   quill:   { w: 26, h: 34, top: G - 150, effect: 'heal' },
+  // A pumpkin pie up in the air: worth a jump, because it buys a breather.
+  pie:     { w: 40, h: 28, top: G - 122, effect: 'pie' },
 };
 
 export function createItem(kind, x, extra = {}) {
