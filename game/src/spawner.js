@@ -67,6 +67,14 @@ function addTreats(spawner, items, speed) {
   }
 }
 
+// The first two of each kind in a run carry a label saying what to do, so a
+// new danger is never mistaken for scenery.
+function markLesson(game, item) {
+  game.seen[item.kind] = (game.seen[item.kind] || 0) + 1;
+  if (game.seen[item.kind] <= 2) item.hint = true;
+  return item;
+}
+
 function placeBeat(beat, game) {
   const { items, speed } = game;
   if (beat === 'knifeLow' || beat === 'knifeHigh') {
@@ -77,10 +85,10 @@ function placeBeat(beat, game) {
   }
   if (beat === 'cleaver') {
     // Released early enough that it is on the floor or falling in plain sight.
-    items.push(createItem('cleaver', ENTRY_X, { y: 40, fall: 0, releaseX: TURKEY.x + speed * 0.7, landed: false }));
+    items.push(markLesson(game, createItem('cleaver', ENTRY_X, { y: 40, fall: 0, releaseX: TURKEY.x + speed * 0.7, landed: false })));
     return beat;
   }
-  items.push(createItem(beat, ENTRY_X));
+  items.push(markLesson(game, createItem(beat, ENTRY_X)));
   return beat;
 }
 

@@ -31,6 +31,17 @@ Valve's illustrative rendering for Team Fortress 2 reads characters by their sil
 - **Characters:** the round, wide-eyed turkey against the big, boxy farmer, so each reads by silhouette alone; feather veins, blush, a hat-brim shadow.
 - **Depth:** hazy far hills, clouds and a sun glow at the back, then barns, trees and fences, then the path, then dark tufts along the bottom edge nearer than the path.
 
+## Readability: dangers in front, scenery behind
+
+A playtester took hay bales and wash lines for scenery. The advice is consistent: most readability failures are value failures, so push the background back in value and saturation before adding any detail, and check a frame in greyscale; Dead Cells keeps background and collisions as far apart as possible and gives the things that hurt the strongest saturation and contrast; Cuphead mutes its backgrounds and outlines what can be touched; Sable leans on distant fog.
+
+- **A wash over everything behind the path** (`HAZE` in `view.js`) lowers the scenery's contrast and saturation; the path, the dangers, the runners and the exit stay at full strength.
+- **No look-alikes:** the farmyard's background fence and roadside pumpkins are gone, and the distant corn shocks are dull and unoutlined.
+- **Danger paint:** only things that hurt use the red of `DANGER_RED`: twine on the bales, the barrier, the wash-line poles, the crate's brace.
+- **Ground shadows** anchor every danger to the path and redden as it nears the turkey.
+- **Labels:** the first two of each kind in a run carry JUMP, DUCK, DOUBLE JUMP or HIDE above them.
+- **Greyscale check:** `tools/playtest.mjs` saves a grey copy of a farmyard frame (`yard-dangers-grey`) to confirm the bale still stands out by value alone.
+
 ## The chase
 
 Endless runners such as Subway Surfers keep a chaser just behind the player and add missions to bring players back. Here the farmer's lead meter does the first job and the feats the second. The lead drifts down all the time, faster on later stages; hiding and dashing win it back; every knock loses some; below 45 he starts to lunge.
@@ -55,3 +66,7 @@ Endless runners such as Subway Surfers keep a chaser just behind the player and 
 - Jason Mitchell, Moby Francke and Dhabih Eng, [Illustrative Rendering in Team Fortress 2](https://www.advances.realtimerendering.com/s2007/Mitchell-IllustrativeRenderingInTF2(Siggraph07%20Course%20Notes).pdf), SIGGRAPH 2007 course notes
 - Blender Studio, [Shading and rendering of Wing It!](https://studio.blender.org/blog/shading-and-rendering-of-wing-it)
 - Raymond Schlitter, [Pixelblog 23: Parallax Scrolling](https://www.slynyrd.com/blog/2019/11/12/pixelblog-23-parallax-scrolling)
+- [How to reduce visual confusion in your game](https://gamedeveloper.com/design/how-to-reduce-visual-confusion-in-your-game), Game Developer
+- [Art design deep dive: giving back colors to cryptic worlds in Dead Cells](https://gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-), Game Developer
+- [Creating Clarity in Cuphead](https://medium.com/super-jump/creating-clarity-in-cuphead-b938eabb89f3), SuperJump
+- [How Shedworks refined the art of Sable in pursuit of readability](https://gamedeveloper.com/gdc2022/how-shedworks-refined-the-art-of-sable-in-pursuit-of-readability), Game Developer, GDC 2022

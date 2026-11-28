@@ -49,13 +49,6 @@ function barn(ctx, x, y) {
   blob(ctx, x + 75, y - 130, 13, 13, '#f6d27a', 0, 3);
 }
 
-// A post-and-rail fence along the back of the farmyard.
-function fenceRow(ctx, scroll) {
-  stroke(ctx, [[0, 389], [W, 389]], '#8a5a34', 6);
-  stroke(ctx, [[0, 404], [W, 404]], '#8a5a34', 6);
-  repeat(scroll, 0.6, 64, (x) => slab(ctx, x, 377, 10, 40, 2, '#a8703c', 2));
-}
-
 // A scarecrow keeping watch over the corn, sometimes with a crow for company.
 function scarecrow(ctx, x, n) {
   const base = 430;
@@ -134,10 +127,9 @@ function farmyard(ctx, scroll) {
   hills(ctx, scroll, 0.16, 345, '#b9692f', 20);
   repeat(scroll, 0.3, 640, (x) => barn(ctx, x + 180, 408));
   repeat(scroll, 0.42, 260, (x, n) => tree(ctx, x + grain(n) * 120, 420 + grain(n + 4) * 10, n));
+  // Nothing beside the path looks like the things on it: no fences, bales or pumpkins.
   ctx.fillStyle = '#c98f45';
   ctx.fillRect(0, 414, W, G - 414);
-  fenceRow(ctx, scroll);
-  repeat(scroll, 0.7, 190, (x, n) => drawPumpkin(ctx, x + grain(n) * 90, 426, 9 + grain(n + 1) * 8));
   groundStrip(ctx, scroll, '#8a5a2c', '#c9973f', '#e0762a');
   foreground(ctx, scroll, '#5b3416');
 }
@@ -158,10 +150,10 @@ function field(ctx, scroll) {
   });
   repeat(scroll, 0.45, 760, (x, n) => scarecrow(ctx, x + 300 + grain(n) * 120, n));
   repeat(scroll, 0.55, 300, (x, n) => {
+    // Distant corn shocks: dull and unoutlined, unlike the bright bales on the path.
     const cx = x + grain(n) * 100;
-    shape(ctx, [[cx - 38, 436], [cx - 6, 358], [cx + 6, 358], [cx + 38, 436]], '#d9a845', 2);
-    stroke(ctx, [[cx - 14, 386], [cx + 14, 386]], '#7a3b22', 5);
-    drawPumpkin(ctx, cx + 56, 424, 15);
+    shape(ctx, [[cx - 34, 430], [cx - 5, 362], [cx + 5, 362], [cx + 34, 430]], '#b98f52', 0);
+    stroke(ctx, [[cx - 12, 388], [cx + 12, 388]], '#8a5a3a', 4);
   });
   ctx.fillStyle = '#9c5f2c';
   ctx.fillRect(0, 428, W, G - 428);

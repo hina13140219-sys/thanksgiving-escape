@@ -110,6 +110,18 @@ async function helperScript() {
     };
     window.stepFrames = (frames) => { for (let i = 0; i < frames; i += 1) window.featherFugitive.update(1 / 60); };
     window.snap = () => { window.featherFugitive.render(); return document.getElementById('screen').toDataURL('image/jpeg', 0.92); };
+    // The same frame in grey: dangers should still stand out by value alone.
+    window.snapGray = () => {
+      window.featherFugitive.render();
+      const screen = document.getElementById('screen');
+      const grey = document.createElement('canvas');
+      grey.width = screen.width;
+      grey.height = screen.height;
+      const g = grey.getContext('2d');
+      g.filter = 'grayscale(1)';
+      g.drawImage(screen, 0, 0);
+      return grey.toDataURL('image/jpeg', 0.9);
+    };
     window.coverScore = (app) => {
       const g = app.game;
       if (app.state !== 'playing' || g.stage.id !== 'kitchen' || app.banner.life > 0 || g.turkey.hurtTime > 0) return 0;
@@ -139,8 +151,8 @@ const requests = [];
 const page = await connect(chrome.url, problems, requests);
 const saved = [];
 
-async function capture(name) {
-  const data = await page.run('snap()');
+async function capture(name, grey = false) {
+  const data = await page.run(grey ? 'snapGray()' : 'snap()');
   const bytes = Buffer.from(data.split(',')[1], 'base64');
   await writeFile(join(out, `${name}.jpg`), bytes);
   saved.push(`${name} (${Math.round(bytes.length / 1024)} KiB)`);
@@ -199,7 +211,10 @@ try {
   await page.run(`reseed(${seed})`);
   await page.run(`featherFugitive.press('restart')`);
 
-  await scene('yard-knife', `app.game.stage.id === 'farmyard' && app.banner.life <= 0 && app.game.items.some((i) => i.kind === 'knife' && i.warn <= 0 && i.x > 150 && i.x < 270)`, 0);
+  if (await scene('yard-dangers', `app.game.stage.id === 'farmyard' && app.game.items.some((i) => (i.kind === 'hay' || i.kind === 'washline') && i.hint && i.x > 430 && i.x < 640)`, 0)) {
+    await capture('yard-dangers-grey', true);
+  }
+  await scene('yard-knife',`app.game.stage.id === 'farmyard' && app.banner.life <= 0 && app.game.items.some((i) => i.kind === 'knife' && i.warn <= 0 && i.x > 150 && i.x < 270)`, 0);
   await scene('gate-field', `app.game.meters > 266 && app.game.meters < 268`, 0);
   await scene('field-hide', `app.game.stage.id === 'field' && app.banner.life <= 0 && app.game.farmer.search > 1.3 && app.game.items.some((i) => i.kind === 'cornpatch' && i.hidden && Math.abs(i.x - 300) < 70)`, 0.05);
   await scene('gate-kitchen', `app.game.meters > 584 && app.game.meters < 586`, 0);

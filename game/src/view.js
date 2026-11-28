@@ -12,6 +12,10 @@ import { VIEW, TURKEY, CHASE, PACE, STAGES, ESCAPE_METERS } from './config.js';
 const { width: W, height: H, ground: G } = VIEW;
 const BLEND = 90;
 
+// A wash over everything behind the path, pushing the scenery back in
+// contrast and saturation so the dangers in front of it read at a glance.
+const HAZE = { farmyard: 'rgba(255,241,218,0.34)', field: 'rgba(255,206,170,0.28)', kitchen: 'rgba(255,238,210,0.32)' };
+
 // What Farmer Barnaby shouts, changing as the run goes on.
 const TAUNTS = ['COME HERE, SUPPER!', "GRAVY'S GETTING COLD!", 'NO BIRD ESCAPES BARNABY!', 'STUFFING TIME!'];
 const SEARCHING = ["Where'd that bird go?", 'Here, turkey turkey...', "I know you're in there!"];
@@ -85,14 +89,19 @@ function drawBackdrop(ctx, game) {
   if (before !== here && start > -BLEND) paintSide(ctx, start, 'left', before, game.scroll, outdoors(before, here));
   if (end < W + BLEND) paintSide(ctx, end, 'right', after, game.scroll, outdoors(here, after));
 
+  const doors = [];
   if (before !== here && start > -160) {
-    if (here === 'farmyard') drawExit(ctx, start);
+    if (here === 'farmyard') doors.push(start);
     else drawStageGate(ctx, start, here);
   }
   if (end < W + 160) {
-    if (index === last) drawExit(ctx, end);
+    if (index === last) doors.push(end);
     else drawStageGate(ctx, end, after);
   }
+  ctx.fillStyle = HAZE[here];
+  ctx.fillRect(0, 0, W, G);
+  // The way out stays bright: it is the goal.
+  for (const x of doors) drawExit(ctx, x);
 }
 
 // A soft shadow on the ground that shrinks as its owner rises.

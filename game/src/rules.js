@@ -15,6 +15,7 @@ export function createRun(random = Math.random) {
     spawner,
     items: [],
     events: [],
+    seen: {},
     time: 0,
     meters: 0,
     scroll: 0,

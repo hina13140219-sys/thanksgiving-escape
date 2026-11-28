@@ -1,34 +1,42 @@
 // How every obstacle, hiding place and treat looks.
 import { blob, shadedBlob, shadedSlab, shape, slab, stroke, label, grain, INK } from './brush.js';
 import { drawBlade } from './farmerArt.js';
-import { VIEW } from '../config.js';
+import { VIEW, TURKEY } from '../config.js';
 
 const G = VIEW.ground;
+// Things that can hurt wear this paint, which nothing in the scenery uses.
+const DANGER_RED = '#d8322a';
+
+function band(ctx, from, to, width = 4) {
+  stroke(ctx, [from, to], INK, width + 3);
+  stroke(ctx, [from, to], DANGER_RED, width);
+}
 
 function hay(ctx, item) {
   const x = item.x - 28;
-  shadedSlab(ctx, x, G - 46, 56, 46, 9, '#e7b23f', '#c99327');
+  shadedSlab(ctx, x, G - 46, 56, 46, 9, '#f5bb2e', '#d29321');
   for (let i = 0; i < 14; i += 1) {
     const sx = x + 5 + grain(i) * 44;
     const sy = G - 40 + grain(i + 20) * 34;
-    stroke(ctx, [[sx, sy], [sx + 8, sy - 3]], '#f8d873', 2);
+    stroke(ctx, [[sx, sy], [sx + 8, sy - 3]], '#fde08a', 2);
   }
-  stroke(ctx, [[x + 17, G - 45], [x + 17, G - 2]], '#8c5a1d', 4);
-  stroke(ctx, [[x + 39, G - 45], [x + 39, G - 2]], '#8c5a1d', 4);
+  band(ctx, [x + 17, G - 45], [x + 17, G - 2]);
+  band(ctx, [x + 39, G - 45], [x + 39, G - 2]);
 }
 
+// A painted barrier, red with white rails, so it never passes for scenery.
 function fence(ctx, item) {
   for (const dx of [-10, 10]) {
-    shape(ctx, [[item.x + dx - 6, G], [item.x + dx - 6, G - 44], [item.x + dx, G - 54], [item.x + dx + 6, G - 44], [item.x + dx + 6, G]], '#a8703c');
+    shape(ctx, [[item.x + dx - 6, G], [item.x + dx - 6, G - 44], [item.x + dx, G - 54], [item.x + dx + 6, G - 44], [item.x + dx + 6, G]], DANGER_RED);
   }
-  slab(ctx, item.x - 19, G - 38, 38, 8, 2, '#c18a4e', 2);
-  slab(ctx, item.x - 19, G - 19, 38, 8, 2, '#c18a4e', 2);
+  slab(ctx, item.x - 19, G - 38, 38, 8, 2, '#fff6e8', 2);
+  slab(ctx, item.x - 19, G - 19, 38, 8, 2, '#fff6e8', 2);
 }
 
 function crate(ctx, item) {
   const x = item.x - 25;
-  shadedSlab(ctx, x, G - 38, 50, 38, 3, '#b9783a', '#96602c');
-  stroke(ctx, [[x + 4, G - 34], [x + 46, G - 4]], '#7a4b22', 5);
+  shadedSlab(ctx, x, G - 38, 50, 38, 3, '#c9813c', '#a3662d');
+  band(ctx, [x + 4, G - 34], [x + 46, G - 4], 3);
   for (let i = 0; i < 3; i += 1) blob(ctx, x + 11 + i * 14, G - 42, 10, 9, i === 1 ? '#c8402c' : '#e97720', 0, 2);
 }
 
@@ -36,8 +44,9 @@ function crate(ctx, item) {
 function washline(ctx, item) {
   const left = item.x - 56;
   for (const px of [left, item.x + 56]) {
-    stroke(ctx, [[px, G - 6], [px, G - 168]], INK, 8);
-    stroke(ctx, [[px, G - 6], [px, G - 168]], '#9c6b3f', 4);
+    stroke(ctx, [[px, G - 6], [px, G - 168]], INK, 10);
+    stroke(ctx, [[px, G - 6], [px, G - 168]], DANGER_RED, 6);
+    blob(ctx, px, G - 170, 5, 5, '#fff6e8', 0, 2);
   }
   stroke(ctx, [[left, G - 160], [item.x, G - 150], [item.x + 56, G - 160]], INK, 3);
   const flap = Math.sin(item.age * 6) * 4;
@@ -217,9 +226,57 @@ function quill(ctx, item) {
 
 const PAINTERS = { hay, fence, crate, washline, pitchfork, oven, potrack, knife, cleaver, cornpatch, table, corn, pumpkin, quill };
 
+// A shadow anchors every danger to the path; it reddens as the danger nears the turkey.
+function groundShadow(ctx, item) {
+  if (item.effect !== 'trip' && item.effect !== 'wound') return;
+  if (item.kind === 'knife' || (item.kind === 'cleaver' && !item.landed)) return;
+  const ahead = item.x - TURKEY.x;
+  const danger = ahead > -40 && ahead < 380 ? Math.min(1, (380 - Math.max(0, ahead)) / 380) : 0;
+  const red = Math.round(42 + 186 * danger);
+  const green = Math.round(18 + 32 * danger);
+  const blue = Math.round(5 + 24 * danger);
+  ctx.globalAlpha = 0.3 + danger * 0.3;
+  blob(ctx, item.x, G + 3, item.w * (item.kind === 'washline' ? 0.75 : 0.62), 7, `rgb(${red},${green},${blue})`, 0, 0);
+  ctx.globalAlpha = 1;
+}
+
+// What to do about each kind of danger, and how high above the path to say it.
+const HINTS = {
+  hay: ['JUMP', 74, '#ffe14d'],
+  fence: ['JUMP', 80, '#ffe14d'],
+  crate: ['JUMP', 72, '#ffe14d'],
+  pitchfork: ['JUMP', 94, '#ffe14d'],
+  cleaver: ['JUMP', 84, '#ffe14d'],
+  oven: ['DOUBLE JUMP', 140, '#ffb02e'],
+  washline: ['DUCK', 192, '#8fe3ff'],
+  potrack: ['DUCK', 198, '#8fe3ff'],
+  cornpatch: ['HIDE: HOLD ↓', 150, '#b6f26a'],
+  table: ['HIDE: HOLD ↓', 126, '#b6f26a'],
+};
+
+// The label over the first few of each kind, while they are still ahead.
+function drawHint(ctx, item) {
+  const hint = HINTS[item.kind];
+  if (!item.hint || !hint || item.done) return;
+  const ahead = item.x - TURKEY.x;
+  if (ahead < -10 || ahead > 520) return;
+  if (item.kind === 'cleaver' && !item.landed) return;
+  const [text, height, colour] = hint;
+  const y = G - height;
+  ctx.font = '800 15px "Trebuchet MS", "Segoe UI", sans-serif';
+  const width = ctx.measureText(text).width + 22;
+  ctx.globalAlpha = Math.min(1, (520 - ahead) / 80);
+  slab(ctx, item.x - width / 2, y - 14, width, 26, 9, 'rgba(48,24,10,0.88)', 2);
+  shape(ctx, [[item.x - 7, y + 12], [item.x + 7, y + 12], [item.x, y + 20]], 'rgba(48,24,10,0.88)', 0);
+  label(ctx, text, item.x, y, 15, colour, { outline: null });
+  ctx.globalAlpha = 1;
+}
+
 export function drawItem(ctx, item, front = false) {
   if (item.smashed) return;
   const covering = item.kind === 'cornpatch' || item.kind === 'table';
   if (front && !covering) return;
+  if (!front) groundShadow(ctx, item);
   PAINTERS[item.kind](ctx, item, front);
+  if (!front) drawHint(ctx, item);
 }
