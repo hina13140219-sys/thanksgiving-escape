@@ -235,6 +235,21 @@ try {
   await key('KeyP', true);
   await key('KeyP', false);
   console.log('after P again:', await state());
+
+  // Touch: a tap jumps, holding the DUCK pad ducks, and the pads appear.
+  await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const touch = (type, x, y) => page.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await touch('touchStart', 600, 300);
+  await touch('touchEnd');
+  console.log('a tap jumps:', await page.run('!featherFugitive.app.game.turkey.grounded'), '| touch mode:', await page.run('featherFugitive.app.touch'));
+  await page.run('stepFrames(60)');
+  await touch('touchStart', 93, 493);
+  await page.run('stepFrames(2)');
+  console.log('holding the DUCK pad ducks:', await page.run('featherFugitive.app.game.turkey.ducking'));
+  await capture('touch-pads');
+  await touch('touchEnd');
+  await page.run('stepFrames(2)');
+  console.log('letting go stands up:', await page.run('!featherFugitive.app.game.turkey.ducking'));
 } finally {
   const outside = requests.filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`) && !u.startsWith('data:') && u !== 'about:blank');
   console.log('captures:', saved.join(', '));
