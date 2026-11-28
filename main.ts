@@ -2,7 +2,7 @@
 // screenshots/ from this repository into the output folder, then writes
 // dossier.json there with the kit's buildDossier, built from the copies.
 //   MAKEFUN_OUTPUT_DIR=out node main.ts      (the grader's folder is /output)
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildDossier } from './vendor/makefun-game.ts';
 
@@ -29,4 +29,5 @@ handIn('game');
 handIn('screenshots');
 const dossier = buildDossier(output, CAPS);
 writeFileSync(join(output, 'dossier.json'), dossier);
-console.log(`Feather Fugitive handed in to ${output}: game/, screenshots/ and dossier.json (${dossier.length} bytes)`);
+const shots = readdirSync(join(output, 'screenshots')).filter((name) => !name.startsWith('.')).length;
+console.log(`Feather Fugitive handed in to ${output}: game/, ${shots} screenshots and dossier.json (${dossier.length} bytes)`);

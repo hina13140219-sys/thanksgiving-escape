@@ -49,6 +49,40 @@ function barn(ctx, x, y) {
   blob(ctx, x + 75, y - 130, 13, 13, '#f6d27a', 0, 3);
 }
 
+// A post-and-rail fence along the back of the farmyard.
+function fenceRow(ctx, scroll) {
+  stroke(ctx, [[0, 389], [W, 389]], '#8a5a34', 6);
+  stroke(ctx, [[0, 404], [W, 404]], '#8a5a34', 6);
+  repeat(scroll, 0.6, 64, (x) => slab(ctx, x, 377, 10, 40, 2, '#a8703c', 2));
+}
+
+// A scarecrow keeping watch over the corn, sometimes with a crow for company.
+function scarecrow(ctx, x, n) {
+  const base = 430;
+  for (const [from, to] of [[[x, base], [x, base - 120]], [[x - 48, base - 92], [x + 48, base - 92]]]) {
+    stroke(ctx, [from, to], INK, 9);
+    stroke(ctx, [from, to], '#8a5a34', 5);
+  }
+  shape(ctx, [[x - 30, base - 98], [x + 30, base - 98], [x + 22, base - 50], [x - 22, base - 50]], '#c8402c');
+  stroke(ctx, [[x - 26, base - 80], [x + 26, base - 80]], '#e97720', 3);
+  stroke(ctx, [[x - 9, base - 98], [x - 11, base - 52]], '#e97720', 3);
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 3; k += 1) stroke(ctx, [[x + side * 48, base - 92], [x + side * (57 + k * 3), base - 99 + k * 6]], '#f2c14e', 2.5);
+  }
+  for (let k = -2; k <= 2; k += 1) stroke(ctx, [[x + k * 6, base - 50], [x + k * 8, base - 39]], '#f2c14e', 2.5);
+  blob(ctx, x, base - 116, 15, 15, '#e6c99a');
+  blob(ctx, x - 5, base - 119, 2, 2, INK, 0, 0);
+  blob(ctx, x + 5, base - 119, 2, 2, INK, 0, 0);
+  stroke(ctx, [[x - 7, base - 110], [x - 3, base - 108], [x + 3, base - 108], [x + 7, base - 110]], INK, 2);
+  blob(ctx, x, base - 128, 22, 5, '#b8862f');
+  slab(ctx, x - 11, base - 146, 22, 18, 6, '#b8862f');
+  if (grain(n) > 0.45) {
+    blob(ctx, x + 36, base - 101, 9, 7, '#2b2b33');
+    blob(ctx, x + 43, base - 108, 5, 5, '#2b2b33');
+    shape(ctx, [[x + 47, base - 110], [x + 54, base - 107], [x + 47, base - 105]], '#f2c14e', 1);
+  }
+}
+
 function groundStrip(ctx, scroll, soil, edge, tuft) {
   ctx.fillStyle = soil;
   ctx.fillRect(0, G, W, H - G);
@@ -69,6 +103,7 @@ function farmyard(ctx, scroll) {
   repeat(scroll, 0.42, 260, (x, n) => tree(ctx, x + grain(n) * 120, 420 + grain(n + 4) * 10, n));
   ctx.fillStyle = '#c98f45';
   ctx.fillRect(0, 414, W, G - 414);
+  fenceRow(ctx, scroll);
   repeat(scroll, 0.7, 190, (x, n) => drawPumpkin(ctx, x + grain(n) * 90, 426, 9 + grain(n + 1) * 8));
   groundStrip(ctx, scroll, '#8a5a2c', '#c9973f', '#e0762a');
 }
@@ -84,6 +119,7 @@ function field(ctx, scroll) {
     stroke(ctx, [[x, 424], [x + 4, 424 - tall]], '#b8862f', 5);
     stroke(ctx, [[x + 2, 424 - tall * 0.55], [x + 17, 424 - tall * 0.75]], '#c99a3a', 3);
   });
+  repeat(scroll, 0.45, 760, (x, n) => scarecrow(ctx, x + 300 + grain(n) * 120, n));
   repeat(scroll, 0.55, 300, (x, n) => {
     const cx = x + grain(n) * 100;
     shape(ctx, [[cx - 38, 436], [cx - 6, 358], [cx + 6, 358], [cx + 38, 436]], '#d9a845', 2);
@@ -106,6 +142,43 @@ function kitchenWindow(ctx, x) {
   shape(ctx, [[x + 152, 118], [x + 106, 118], [x + 146, 205]], '#b8352a', 2);
 }
 
+// A string of paper autumn leaves along the top of the kitchen wall.
+function garland(ctx, scroll) {
+  const colours = ['#d4531c', '#e8891d', '#b83a20', '#e5ab22'];
+  repeat(scroll, 0.3, 240, (x) => {
+    const points = [];
+    for (let k = 0; k <= 12; k += 1) points.push([x + k * 20, 16 + Math.sin((k / 12) * Math.PI) * 24]);
+    stroke(ctx, points, '#6b4226', 2);
+    for (let k = 1; k < 12; k += 2) blob(ctx, points[k][0], points[k][1] + 9, 6, 9, colours[k % 4], 0.3, 1.5);
+  });
+}
+
+// The wall calendar, with Thanksgiving dinner circled in red.
+function calendar(ctx, x) {
+  slab(ctx, x, 120, 72, 86, 4, '#fff6e6');
+  slab(ctx, x, 120, 72, 22, 4, '#b8352a');
+  label(ctx, 'NOV', x + 36, 132, 13, '#fff6d8', { outline: null });
+  label(ctx, '26', x + 36, 170, 28, INK, { outline: null });
+  ctx.beginPath();
+  ctx.ellipse(x + 36, 170, 25, 18, -0.1, 0, Math.PI * 2);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#d4231c';
+  ctx.stroke();
+  label(ctx, 'DINNER!', x + 36, 196, 10, '#d4231c', { outline: null });
+}
+
+// A wicker horn of plenty spilling autumn fruit onto the counter.
+function cornucopia(ctx, x, y) {
+  shape(ctx, [[x - 26, y - 30], [x + 4, y - 26], [x + 26, y - 8], [x + 30, y], [x - 26, y]], '#b07a44');
+  for (let k = 0; k < 3; k += 1) stroke(ctx, [[x - 18 + k * 13, y - 27], [x - 14 + k * 13, y - 2]], '#8a5a34', 2);
+  stroke(ctx, [[x + 26, y - 8], [x + 40, y - 20], [x + 46, y - 12]], INK, 6);
+  stroke(ctx, [[x + 26, y - 8], [x + 40, y - 20], [x + 46, y - 12]], '#b07a44', 3);
+  blob(ctx, x - 30, y - 10, 9, 9, '#c8402c', 0, 2);
+  blob(ctx, x - 16, y - 6, 7, 6, '#7a3f7a', 0, 2);
+  blob(ctx, x - 42, y - 4, 6, 6, '#7a3f7a', 0, 2);
+  drawPumpkin(ctx, x - 52, y - 8, 9);
+}
+
 // A pumpkin pie cooling on the counter, with a dab of cream.
 function pie(ctx, x, y) {
   shape(ctx, [[x - 27, y - 11], [x + 27, y - 11], [x + 21, y], [x - 21, y]], '#c98a3e', 2);
@@ -120,7 +193,11 @@ function kitchen(ctx, scroll) {
     ctx.fillStyle = 'rgba(190,110,50,0.18)';
     ctx.fillRect(x, 0, 24, 330);
   });
-  repeat(scroll, 0.3, 480, (x) => kitchenWindow(ctx, x + 120));
+  repeat(scroll, 0.3, 480, (x) => {
+    kitchenWindow(ctx, x + 120);
+    calendar(ctx, x + 488);
+  });
+  garland(ctx, scroll);
   repeat(scroll, 0.3, 480, (x, n) => {
     slab(ctx, x + 330, 190, 120, 10, 3, '#8a5a34', 2);
     for (let i = 0; i < 3; i += 1) {
@@ -135,7 +212,8 @@ function kitchen(ctx, scroll) {
   repeat(scroll, 0.55, 118, (x, n) => {
     slab(ctx, x + 8, 350, 102, 82, 5, '#b17a46', 2);
     blob(ctx, x + 96, 390, 4, 4, '#f2c14e', 0, 1.5);
-    if (grain(n) > 0.7) drawPumpkin(ctx, x + 60, 308, 13);
+    if (grain(n) > 0.75) drawPumpkin(ctx, x + 60, 308, 13);
+    else if (grain(n) > 0.55) cornucopia(ctx, x + 66, 322);
     else if (grain(n) < 0.3) pie(ctx, x + 58, 322);
   });
   // Checked floor tiles.
