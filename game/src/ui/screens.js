@@ -12,6 +12,10 @@ import { FEATS, nextFeat } from '../feats.js';
 
 const { width: W, height: H, ground: G } = VIEW;
 
+// The farmer has more than one thing to say about how it ended.
+const DINNER_LINES = ['"Seconds, anyone?"', '"Who wants a drumstick?"', '"Pass the cranberry sauce!"'];
+const DOORWAY_LINES = ['"Come back here!"', '"Next year, bird!"', '"Fine. Soup again."'];
+
 export function screenButtons(state) {
   if (state === 'title') return [button('start', 360, 446, 240, 58, 'RUN FOR IT!')];
   if (state === 'paused') {
@@ -150,7 +154,7 @@ export function drawCaught(ctx, game, time, info) {
   label(ctx, `You ${game.cause || 'ran out of luck'}. Dinner is served.`, 480, 104, 22, '#fff3c4');
   // The farmer stands behind the table, so he is drawn before it.
   drawFarmer(ctx, 764, 372, { idle: true, size: 1.5, raise: 0.55 + Math.sin(time * 6) * 0.08 });
-  label(ctx, '"Seconds, anyone?"', 618, 168, 20, '#ffffff');
+  label(ctx, DINNER_LINES[Math.floor(game.meters) % DINNER_LINES.length], 596, 168, 20, '#ffffff');
   slab(ctx, 90, 296, 780, 26, 6, '#8a4f26');
   shape(ctx, [[110, 322], [850, 322], [830, 350], [130, 350]], '#a8301f');
   for (const x of [220, 640]) {
@@ -179,7 +183,7 @@ export function drawEscaped(ctx, game, time, fx, info) {
   const hop = Math.abs(Math.sin(time * 4)) * 24;
   drawTurkey(ctx, 660, G - hop, { pose: hop > 6 ? 'air' : 'run', stride: time * 12, wing: time, size: 2, feathers: game.turkey.feathers });
   stroke(ctx, [[262, 344], [236, 360]], INK, 4);
-  label(ctx, '"Come back here!"', 352, 333, 18, '#ffffff');
+  label(ctx, DOORWAY_LINES[game.corn % DOORWAY_LINES.length], 352, 333, 18, '#ffffff');
   label(ctx, 'ESCAPED!', 480, 54, 72, '#ffe14d');
   label(ctx, 'Free as a bird. Tonight they are having soup.', 480, 106, 23, '#ffffff');
   label(ctx, `Lives kept: ${game.turkey.feathers}  (+${game.turkey.feathers * 250} bonus)`, 480, 136, 17, '#fff3c4');

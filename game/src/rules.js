@@ -192,7 +192,7 @@ export function updateRun(game, dt, wantsDuck) {
   game.scroll += travelled;
   game.meters += travelled / PACE.pixelsPerMeter;
 
-  updateTurkey(turkey, dt, wantsDuck, game.speed);
+  if (updateTurkey(turkey, dt, wantsDuck, game.speed)) report(game, 'land');
   advanceStage(game);
 
   const exitNear = !game.endless && game.meters > ESCAPE_METERS - 40;

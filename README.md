@@ -75,6 +75,8 @@ node tools/playtest.mjs captures
 
 Everything is drawn with canvas shapes and every sound is synthesised, so the game ships no images, sound files or fonts and makes no network request.
 
+How the game was shaped, what it took from game-feel research and how it was tuned: [docs/design-notes.md](docs/design-notes.md).
+
 ## License
 
 [MIT](LICENSE)

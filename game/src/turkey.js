@@ -14,6 +14,7 @@ export function createTurkey() {
     feathers: TURKEY.maxFeathers,
     energy: 40,
     stride: 0,
+    landTime: 0,
   };
 }
 
@@ -40,7 +41,10 @@ export function dashTurkey(turkey) {
   return true;
 }
 
+// Moves the turkey one step. Returns true on the frame it lands.
 export function updateTurkey(turkey, dt, wantsDuck, speed) {
+  const wasAirborne = !turkey.grounded;
+  turkey.landTime = Math.max(0, turkey.landTime - dt);
   turkey.ducking = wantsDuck && turkey.grounded;
   let pull = TURKEY.gravity;
   if (wantsDuck && !turkey.grounded) pull += TURKEY.fastFall;
@@ -57,6 +61,10 @@ export function updateTurkey(turkey, dt, wantsDuck, speed) {
   turkey.hurtTime = Math.max(0, turkey.hurtTime - dt);
   turkey.tripTime = Math.max(0, turkey.tripTime - dt);
   turkey.stride += dt * speed * 0.045;
+  const landed = wasAirborne && turkey.grounded;
+  // A short squash after touching down, read by the drawing code.
+  if (landed) turkey.landTime = 0.14;
+  return landed;
 }
 
 export function turkeyBox(turkey) {

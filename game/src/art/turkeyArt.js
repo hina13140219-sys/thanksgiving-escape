@@ -36,11 +36,12 @@ function drawHead(ctx, x, y, mood) {
   }
 }
 
-// Draws the turkey standing on (x, y). `pose` is 'run', 'air', 'duck' or 'sit'.
-export function drawTurkey(ctx, x, y, { pose = 'run', stride = 0, feathers = 3, mood = 'run', size = 1, wing = 0 } = {}) {
+// Draws the turkey standing on (x, y). `pose` is 'run', 'air', 'duck' or 'sit';
+// `stretch` above 1 pulls it tall and thin, below 1 squashes it, keeping its bulk.
+export function drawTurkey(ctx, x, y, { pose = 'run', stride = 0, feathers = 3, mood = 'run', size = 1, wing = 0, stretch = 1 } = {}) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(size, size);
+  ctx.scale(size / stretch, size * stretch);
   const ducking = pose === 'duck';
   if (!ducking && pose !== 'sit') drawLegs(ctx, stride, pose === 'air');
   if (ducking) {

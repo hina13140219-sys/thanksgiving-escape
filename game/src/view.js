@@ -4,13 +4,17 @@ import { drawItem } from './art/hazardArt.js';
 import { drawTurkey } from './art/turkeyArt.js';
 import { drawFarmer } from './art/farmerArt.js';
 import { blob, label } from './art/brush.js';
-import { drawLeaves, drawBursts } from './effects.js';
+import { drawLeaves, drawBursts, drawGroundEffects } from './effects.js';
 import { courseMeters } from './rules.js';
 import { farmerX } from './chase.js';
 import { VIEW, TURKEY, CHASE, PACE, STAGES, ESCAPE_METERS } from './config.js';
 
 const { width: W, height: H, ground: G } = VIEW;
 const BLEND = 90;
+
+// What Farmer Barnaby shouts, changing as the run goes on.
+const TAUNTS = ['COME HERE, SUPPER!', "GRAVY'S GETTING COLD!", 'NO BIRD ESCAPES BARNABY!', 'STUFFING TIME!'];
+const SEARCHING = ["Where'd that bird go?", 'Here, turkey turkey...', "I know you're in there!"];
 let blendLayer = null;
 
 // Where a point `meters` along the course is on screen right now.
@@ -158,7 +162,7 @@ function drawChaser(ctx, game, throwPose) {
   drawFarmer(ctx, x, G + 4 - pose.lift, pose);
   const textX = Math.max(120, x + 8);
   if (farmer.search > 0) {
-    label(ctx, "Where'd that bird go?", textX, G - 204, 17, '#ffffff');
+    label(ctx, SEARCHING[Math.max(0, game.hides - 1) % SEARCHING.length], textX, G - 204, 17, '#ffffff');
     label(ctx, '?', x + 44, G - 176, 36, '#ffd45a');
   } else if (farmer.lunge === 'windup') {
     label(ctx, '!', x + 8, G - 196, 46, '#ffe14d');
@@ -166,7 +170,7 @@ function drawChaser(ctx, game, throwPose) {
   } else if (farmer.lunge === 'sprawl' && !farmer.dodged) {
     label(ctx, 'Got a feather!', textX, G - 186, 17, '#ffffff');
   } else if (farmer.lunge === 'ready' && game.gap < 35) {
-    label(ctx, 'COME HERE, SUPPER!', textX, G - 204, 17, '#ff8a5c');
+    label(ctx, TAUNTS[Math.floor(game.meters / 150) % TAUNTS.length], textX + 30, G - 204, 17, '#ff8a5c');
   }
 }
 
@@ -184,7 +188,11 @@ function drawHero(ctx, game) {
       drawTurkey(ctx, TURKEY.x - i * 26, turkey.y, { pose, stride: turkey.stride - i, feathers: turkey.feathers });
     }
   }
-  drawTurkey(ctx, TURKEY.x, turkey.y, { pose, mood, stride: turkey.stride, wing: game.time, feathers: turkey.feathers, size: 1.12 });
+  // Stretched by speed in the air, squashed for a moment on touching down.
+  let stretch = 1;
+  if (!turkey.grounded) stretch = 1 + Math.min(0.14, (Math.abs(turkey.vy) / 760) * 0.14);
+  else if (turkey.landTime > 0 && !turkey.ducking) stretch = 1 - 0.22 * (turkey.landTime / 0.14);
+  drawTurkey(ctx, TURKEY.x, turkey.y, { pose, mood, stride: turkey.stride, wing: game.time, feathers: turkey.feathers, size: 1.12, stretch });
   if (hidden) label(ctx, 'shh!', TURKEY.x + 6, turkey.y - 70, 20, '#fff3c4');
 }
 
@@ -206,6 +214,7 @@ export function drawRun(ctx, game, fx, { throwPose }) {
   drawBackdrop(ctx, game);
 
   for (const item of game.items) if (item.kind !== 'knife') drawItem(ctx, item);
+  drawGroundEffects(ctx, fx);
   drawChaser(ctx, game, throwPose);
   drawHero(ctx, game);
   for (const item of game.items) drawItem(ctx, item, true);

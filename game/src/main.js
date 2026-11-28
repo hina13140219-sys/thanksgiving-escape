@@ -5,7 +5,7 @@ import { farmerX } from './chase.js';
 import { checkFeats } from './feats.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { createEffects, updateEffects, burst, shout, jolt } from './effects.js';
+import { createEffects, clearEffects, updateEffects, burst, shout, jolt, puff, scatter } from './effects.js';
 import { hitTest } from './ui/buttons.js';
 import { drawHud, drawBanner, hudButtons } from './ui/hud.js';
 import { screenButtons, drawTitle, drawPause, drawCaught, drawEscaped } from './ui/screens.js';
@@ -51,6 +51,7 @@ const app = {
   freeze: 0,
   feats: loadFeats(),
   newFeats: [],
+  lastStep: 0,
 };
 
 function showBanner(title, hint) {
@@ -59,8 +60,7 @@ function showBanner(title, hint) {
 
 function startRun() {
   app.game = createRun();
-  app.fx.bits = [];
-  app.fx.words = [];
+  clearEffects(app.fx);
   app.throwPose = 0;
   app.freeze = 0;
   app.newFeats = [];
@@ -87,6 +87,10 @@ function react(event) {
   const farmerHead = VIEW.ground - 150;
   audio.play(event.type);
   switch (event.type) {
+    case 'land':
+      puff(fx, x - 14, VIEW.ground, 11);
+      puff(fx, x + 16, VIEW.ground, 9);
+      break;
     case 'corn':
       burst(fx, event.item.x, event.item.y + 14, '#ffd23c', 5);
       break;
@@ -122,11 +126,13 @@ function react(event) {
       app.freeze = 0.09;
       jolt(fx, 16, '#ff2a1a');
       burst(fx, x, game.turkey.y - 34, '#e88a24', 24);
+      scatter(fx, 'feather', x - 10, game.turkey.y - 40, 3);
       shout(fx, 'OUCH! -1 LIFE', x + 60, y, '#ff6a4c', 30);
       break;
     case 'smash':
       jolt(fx, 6);
       burst(fx, event.item.x, VIEW.ground - 30, '#e7b23f', 22);
+      scatter(fx, 'straw', event.item.x, VIEW.ground - 30, 10);
       shout(fx, 'SMASH!', event.item.x, y, '#ffd45a', 26);
       break;
     case 'whiff':
@@ -138,6 +144,7 @@ function react(event) {
       app.freeze = 0.09;
       jolt(fx, 16, '#ff2a1a');
       burst(fx, x - 30, game.turkey.y - 40, '#e88a24', 26);
+      scatter(fx, 'feather', x - 30, game.turkey.y - 40, 4);
       shout(fx, 'PLUCKED! -1 LIFE', x + 60, y, '#ff6a4c', 30);
       break;
     case 'throw':
@@ -219,6 +226,14 @@ const input = createInput(canvas, {
   isPlaying: () => app.state === 'playing',
 });
 
+// A small puff of dust behind the turkey's feet on every other stride.
+function kickUpDust(turkey) {
+  const step = Math.floor(turkey.stride / Math.PI);
+  if (step === app.lastStep) return;
+  app.lastStep = step;
+  if (turkey.grounded && !turkey.ducking && step % 2 === 0) puff(app.fx, TURKEY.x - 18, VIEW.ground, 6);
+}
+
 function rewardFeats() {
   for (const feat of checkFeats(app.game, app.feats)) {
     app.feats.add(feat.id);
@@ -240,6 +255,7 @@ function update(dt) {
     } else {
       updateRun(app.game, dt, input.isDucking());
       audio.music(dt, 1 - Math.min(1, app.game.gap / 100));
+      kickUpDust(app.game.turkey);
     }
     app.banner.life -= dt;
     app.throwPose = Math.max(0, app.throwPose - dt * 1.4);

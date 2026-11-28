@@ -117,7 +117,7 @@ async function helperScript() {
       if (g.turkey.dashTime > 0) return 0;
       if (app.fx.words.some((w) => w.size > 16 && w.life > 0.2 && Math.abs(w.x - 300) < 240 && w.y > 140 && w.y < 440)) return 0;
       // The turkey must be in the air over an oven; everything else is a bonus.
-      if (g.turkey.grounded || !g.items.some((i) => i.kind === 'oven' && Math.abs(i.x - 300) < 46)) return 0;
+      if (g.turkey.grounded || !g.items.some((i) => i.kind === 'oven' && Math.abs(i.x - 300) < 28)) return 0;
       const onScreen = (i) => i.x > 30 && i.x < 930;
       let score = 3;
       if (g.items.some((i) => i.kind === 'knife' && i.warn <= 0 && i.x > 60 && i.x < 280)) score += 3;

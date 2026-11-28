@@ -60,6 +60,7 @@ export function createAudio(startMuted = false) {
 
   const EFFECTS = {
     jump: () => tone(300, 0.16, { slide: 260, gain: 0.1 }),
+    land: () => tone(120, 0.07, { type: 'sine', gain: 0.1, slide: -50 }),
     flap: () => { noise(0.1, { cutoff: 2600, gain: 0.16 }); tone(430, 0.14, { slide: 300, gain: 0.08 }); },
     corn: () => tone(990, 0.08, { type: 'triangle', slide: 330 }),
     pumpkin: () => [660, 880, 1320].forEach((f, i) => tone(f, 0.12, { type: 'triangle', delay: i * 0.07 })),
